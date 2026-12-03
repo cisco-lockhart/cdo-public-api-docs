@@ -616,7 +616,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **get_virtual_account_licenses**
-> Page get_virtual_account_licenses(smart_account_uid, virtual_account_uid, limit=limit, offset=offset, q=q, sort=sort)
+> LicensesPage get_virtual_account_licenses(smart_account_uid, virtual_account_uid, limit=limit, offset=offset, q=q, sort=sort)
 
 Get Licenses for a Virtual Account
 
@@ -628,7 +628,7 @@ This endpoint returns information on all of the licenses used by devices across 
 
 ```python
 import scc_firewall_manager_sdk
-from scc_firewall_manager_sdk.models.page import Page
+from scc_firewall_manager_sdk.models.licenses_page import LicensesPage
 from scc_firewall_manager_sdk.rest import ApiException
 from pprint import pprint
 
@@ -684,7 +684,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**Page**](Page.md)
+[**LicensesPage**](LicensesPage.md)
 
 ### Authorization
 
