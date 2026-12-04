@@ -16,7 +16,7 @@ Name | Type | Description | Notes
 **model_number** | **str** | The hardware, or virtualized hardware platform, that the device is running on (ASA-only). This field can be missing in the case of a partially onboarded device. | [optional] 
 **name** | **str** | The name of the device in CDO. Device names are unique in Security Cloud Control. | [optional] 
 **serial** | **str** | The serial number of the device. | [optional] 
-**smart_account** | [**SmartAccountDto**](SmartAccountDto.md) |  | [optional] 
+**smart_account** | [**MspDeviceSmartAccountDto**](MspDeviceSmartAccountDto.md) |  | [optional] 
 **uid** | **str** | The unique identifier, represented as a UUID, of the device in Security Cloud Control. | [optional] 
 
 ## Example
