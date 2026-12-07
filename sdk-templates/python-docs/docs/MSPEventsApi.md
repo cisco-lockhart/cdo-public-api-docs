@@ -18,6 +18,7 @@ Method | HTTP request | Description
 [**get_msp_sal_event_rate_monthly**](MSPEventsApi.md#get_msp_sal_event_rate_monthly) | **GET** /v1/msp/events/rates/monthly | Get MSP SAL Monthly Event Rate
 [**get_msp_sal_event_usage**](MSPEventsApi.md#get_msp_sal_event_usage) | **GET** /v1/msp/events/usage | Get MSP SAL Event Usage
 [**get_msp_sal_event_usage_daily**](MSPEventsApi.md#get_msp_sal_event_usage_daily) | **GET** /v1/msp/events/usage/daily | Get MSP SAL Daily Event Usage
+[**get_msp_sal_tenant_summary**](MSPEventsApi.md#get_msp_sal_tenant_summary) | **GET** /v1/msp/events/tenants/summary | Get MSP SAL Tenant Summary
 
 
 # **get_msp_sal_event_device_usage**
@@ -449,6 +450,81 @@ Name | Type | Description  | Notes
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | Daily SAL event usage for enabled managed tenants |  -  |
+**500** | Internal server error. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **get_msp_sal_tenant_summary**
+> MspSalTenantSummaryDto get_msp_sal_tenant_summary()
+
+Get MSP SAL Tenant Summary
+
+Returns the MSP portal's managed tenant counts for Security Analytics and Logging (SAL) enablement and event usage.
+
+### Example
+
+* Bearer (JWT) Authentication (bearerAuth):
+
+```python
+import scc_firewall_manager_sdk
+from scc_firewall_manager_sdk.models.msp_sal_tenant_summary_dto import MspSalTenantSummaryDto
+from scc_firewall_manager_sdk.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://api.us.security.cisco.com/firewall
+# See configuration.py for a list of all supported configuration parameters.
+configuration = scc_firewall_manager_sdk.Configuration(
+    host = "https://api.us.security.cisco.com/firewall"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT): bearerAuth
+configuration = scc_firewall_manager_sdk.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with scc_firewall_manager_sdk.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = scc_firewall_manager_sdk.MSPEventsApi(api_client)
+
+    try:
+        # Get MSP SAL Tenant Summary
+        api_response = api_instance.get_msp_sal_tenant_summary()
+        print("The response of MSPEventsApi->get_msp_sal_tenant_summary:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling MSPEventsApi->get_msp_sal_tenant_summary: %s\n" % e)
+```
+
+
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+[**MspSalTenantSummaryDto**](MspSalTenantSummaryDto.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | Managed tenant counts for SAL enablement and event usage |  -  |
 **500** | Internal server error. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
