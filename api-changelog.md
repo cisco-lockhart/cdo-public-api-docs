@@ -39,6 +39,11 @@ FTD health monitoring is now generally available. Health metrics are collected a
 ### Device Health
 - The replacement for the deprecated [get health metrics on devices managed by the FMC](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-health-metrics-on-devices-managed-by-the-fmc-cdfmc-only) endpoint (`GET /v1/inventory/managers/{fmcUid}/health/metrics`) is now available. Migrate to the [get time-series health metrics for one or more FTD devices](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-time-series-health-metrics-for-one-or-more-ftd-devices) endpoint (`GET /v1/inventory/devices/ftds/health/metrics`). The deprecated endpoint will be removed in a subsequent release.
 
+## Removed
+
+### MSP
+- The `collectFtdHealthMetrics` field has been removed from [bulk update tenant settings](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/bulk-update-settings-for-security-cloud-control-tenants-managed-by-msp-portal) (`PATCH /v1/msp/tenants/settings`). FTD health metrics are now collected automatically, and cannot be enabled or disabled for managed tenants. Requests that only set `collectFtdHealthMetrics` are rejected with a `400` error.
+
 # Version 1.24.0 (2026-11-19)
 
 ## Added
