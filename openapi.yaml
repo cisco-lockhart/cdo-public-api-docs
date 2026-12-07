@@ -8672,6 +8672,62 @@ paths:
             summary: Get MSP SAL Daily Event Usage
             tags:
                 - MSP Events
+    /v1/msp/events/usage/devices:
+        get:
+            description: 'Returns the event data ingested and the average event rate of each device of the managed tenants in the MSP portal that have Security Analytics and Logging (SAL) enabled, over the last 31 complete UTC days stored by the latest ingestion: the window''s totals, the averages of the managed tenant''s devices, and an entry for every day, zero on days without data. Devices can be filtered, sorted, and paginated, for example to list a managed tenant''s busiest devices.'
+            operationId: getMspSalEventDeviceUsage
+            parameters:
+                - description: Number of devices to return.
+                  in: query
+                  name: limit
+                  required: false
+                  schema:
+                    default: "50"
+                    maximum: 200
+                    minimum: 1
+                    type: string
+                - description: Index of the first device to return. Must be 0 or a multiple of limit.
+                  in: query
+                  name: offset
+                  required: false
+                  schema:
+                    default: "0"
+                    minimum: 0
+                    type: string
+                - description: Filter by managedTenantUid, managedTenantName, managedTenantDisplayName, payType, deviceName, aboveManagedTenantAverageTotalBytes, or aboveManagedTenantAverageEventsPerSecond using Lucene syntax. managedTenantUid, payType and the above-average flags use an exact match. Name fields use case-insensitive matching; use '*' for wildcard matching.
+                  example: managedTenantUid:9db2e8e7-05f7-4619-a813-ffceba617cc4 AND aboveManagedTenantAverageTotalBytes:true
+                  in: query
+                  name: q
+                  required: false
+                  schema:
+                    type: string
+                - description: Sort by totalBytes or averageEventsPerSecond. Append :asc or :desc (uppercase directions are also accepted); a bare field sorts ascending. Repeat sort parameters to apply clauses in the supplied order. Devices are then ordered by managed tenant UID and device name, which is also the order when sort is omitted.
+                  example: totalBytes:desc
+                  in: query
+                  name: sort
+                  required: false
+                  schema:
+                    items:
+                        type: string
+                    type: array
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MspSalDeviceUsagePage'
+                    description: SAL device usage for the devices of enabled managed tenants
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Internal server error.
+            security:
+                - bearerAuth: []
+            summary: Get MSP SAL Event Usage per Device
+            tags:
+                - MSP Events
     /v1/msp/inventory/devices:
         get:
             description: Get devices, across all tenants, managed by the MSP portal.
@@ -15708,8 +15764,13 @@ components:
                 - upgradeType
             type: object
         CompletionStatusDto:
-            description: The completion status of the deployment on the device.
+            description: The completion status of the upgrade on the device. For HA pairs or clusters, there will be multiple completion statuses; one per node of the pair or cluster.
             properties:
+                completedAt:
+                    description: Time (UTC; represented using the RFC-3339 standard) when this completion status became terminal. Null if still in progress.
+                    example: 2026-04-15T18:00:10.123Z
+                    format: date-time
+                    type: string
                 message:
                     description: A message, indicating current progress, returned from the device.
                     type: string
@@ -16884,60 +16945,17 @@ components:
             example: ASA_RA_VPN_HEADEND
             type: string
         DeviceUpgradeStatusDto:
-            description: Set of device UIDs that are part of this upgrade run.
+            description: The current status of each device in the upgrade run.
             properties:
                 completionStatuses:
-                    description: The completion status of the upgrade on the device.
+                    description: The completion status of the upgrade on the device. For HA pairs or clusters, there will be multiple completion statuses; one per node of the pair or cluster.
                     items:
                         $ref: '#/components/schemas/CompletionStatusDto'
                     type: array
-                hardwareModel:
-                    description: Hardware model of the devices being upgraded.
-                    example: Firepower 2110
-                    type: string
-                managedTenantDisplayName:
-                    description: Display name of the managed tenant in CDO.
-                    example: my-example-tenant
-                    type: string
-                managedTenantName:
-                    description: Name of the managed tenant in CDO.
-                    example: my-example-tenant
-                    type: string
-                managedTenantUid:
-                    description: Unique identifier, represented as a UUID, of the managed tenant in Security Cloud Control that this device belongs to.
-                    format: uuid
-                    type: string
-                name:
-                    description: Name of the device being upgraded.
-                    example: my-firepower
-                    type: string
-                softwareVersionBeforeUpgrade:
-                    description: Software version of the device before the upgrade.
-                    example: 7.2.3
-                    type: string
-                transactionUid:
-                    description: Unique identifier, represented as a UUID, of the CDO transaction on the managed tenant that tracks this upgrade run.
+                uid:
+                    description: The unique identifier, represented as a UUID, of the device in SCC Firewall Manager.
                     example: 7131daad-e813-4b8f-8f42-be1e241e8cdb
                     format: uuid
-                    type: string
-                uid:
-                    description: Unique identifier, represented as a UUID, of the device being upgraded.
-                    format: uuid
-                    type: string
-                upgradeRunStatus:
-                    description: Current status of the upgrade run.
-                    enum:
-                        - IN_PROGRESS
-                        - REBUILDING_UPGRADE_CACHE
-                        - PERFORMING_UPGRADE
-                        - UPLOADING_IMAGE
-                        - PERFORMING_READINESS_CHECK
-                        - UPGRADE_STAGED
-                        - UPGRADE_STAGING_FAILED
-                        - UGPRADE_STAGING_FAILED
-                        - UPGRADE_COMPLETED
-                        - UPGRADE_FAILED
-                    example: PERFORMING_UPGRADE
                     type: string
             type: object
         DevicesPatchInput:
@@ -17319,7 +17337,7 @@ components:
             properties:
                 query:
                     description: The query to execute in order to generate the export. Use the Lucene Query Syntax to construct your query. You can use this to filter the entities included in your export.
-                    example: deviceType:CDFMC_MANAGED_FTD AND connectivityState:ONLINE
+                    example: licenseType:TERM AND complianceStatus:IN_COMPLIANCE
                     type: string
             type: object
         ExtendedNatRuleData:
@@ -20150,6 +20168,123 @@ components:
                     format: uuid
                     type: string
             type: object
+        MspSalDeviceUsageDailyItemDto:
+            description: SAL event usage and event rate of one device of a managed tenant.
+            properties:
+                aboveManagedTenantAverageEventsPerSecond:
+                    description: Whether averageEventsPerSecond is above managedTenantAverageEventsPerSecond. Filter with q to list the devices above their managed tenant's average.
+                    type: boolean
+                aboveManagedTenantAverageTotalBytes:
+                    description: Whether totalBytes is above managedTenantAverageTotalBytes. Filter with q to list the devices above their managed tenant's average.
+                    type: boolean
+                averageEventsPerSecond:
+                    description: Average number of events per second SAL reports for the device over the window, rounded to two decimals. 0 when SAL did not report it.
+                    format: double
+                    type: number
+                deviceName:
+                    description: The hostname the device reports to SAL, or its SAL sensor ID.
+                    example: fw-1.example.com
+                    type: string
+                managedTenantAverageEventsPerSecond:
+                    description: Average averageEventsPerSecond of the managed tenant's devices, rounded to two decimals.
+                    format: double
+                    type: number
+                managedTenantAverageTotalBytes:
+                    description: Average totalBytes of the managed tenant's devices, rounded to whole bytes.
+                    format: int64
+                    type: integer
+                managedTenantDisplayName:
+                    description: The human-readable display name of the managed tenant.
+                    example: QE Auto Stage 2
+                    type: string
+                managedTenantName:
+                    description: The name of the managed tenant.
+                    example: cisco-qe-auto-stage-2
+                    type: string
+                managedTenantUid:
+                    description: The unique identifier, represented as a UUID, of the managed tenant in Security Cloud Control.
+                    example: 9db2e8e7-05f7-4619-a813-ffceba617cc4
+                    format: uuid
+                    type: string
+                payType:
+                    description: The billing classification of the managed tenant. This value is null when no pay type is stored.
+                    enum:
+                        - PAYING
+                        - NOT_PAYING
+                        - TRIAL
+                        - INTERNAL
+                        - PARTNER
+                        - DEMO
+                    nullable: true
+                    type: string
+                salDeviceUsageIngestDate:
+                    description: When SAL device usage was last successfully ingested for this device.
+                    example: 2026-11-24T08:20:37Z
+                    format: date-time
+                    type: string
+                totalBytes:
+                    description: Event data SAL reports for the device over the window, the last 31 complete UTC days at the latest ingestion, in bytes. 0 when SAL did not report it.
+                    format: int64
+                    type: integer
+                usage:
+                    description: Usage for each UTC day of the window, ordered from oldest to newest, zero on days without data. The window is the last 31 complete UTC days at the latest ingestion.
+                    items:
+                        $ref: '#/components/schemas/MspSalDeviceUsagePeriodDaily'
+                    type: array
+            required:
+                - payType
+            type: object
+        MspSalDeviceUsagePage:
+            properties:
+                count:
+                    description: The total number of results available.
+                    example: 100
+                    format: int32
+                    type: integer
+                items:
+                    description: The list of items retrieved.
+                    items:
+                        $ref: '#/components/schemas/MspSalDeviceUsageDailyItemDto'
+                    type: array
+                limit:
+                    description: The number of results retrieved.
+                    example: 50
+                    format: int32
+                    type: integer
+                offset:
+                    description: The offset of the results retrieved. The Security Cloud Control API uses the offset field to determine the index of the first result retrieved, and will retrieve `limit` results from the offset specified.
+                    example: 0
+                    format: int32
+                    type: integer
+            type: object
+        MspSalDeviceUsagePeriodDaily:
+            description: Event usage and event rate of one device for one UTC day.
+            properties:
+                averageEventsPerSecond:
+                    description: Average number of events per second ingested from the device on this day, 0 when SAL had no data for the day. This value is null only when it is unavailable for the day.
+                    example: 364.67
+                    format: double
+                    nullable: true
+                    type: number
+                endDate:
+                    description: The following UTC day. This date is not included in the period.
+                    example: 2026-11-07T00:00:00Z
+                    format: date
+                    type: string
+                startDate:
+                    description: The UTC day. This date is included in the period.
+                    example: 2026-11-06T00:00:00Z
+                    format: date
+                    type: string
+                totalBytes:
+                    description: Event data ingested from the device on this day, in bytes, 0 when SAL had no data for the day. This value is null only when it is unavailable for the day.
+                    format: int64
+                    nullable: true
+                    type: integer
+            required:
+                - averageEventsPerSecond
+                - totalBytes
+            type: object
         MspSalRateDailyItemDto:
             description: SAL event rate for one managed tenant.
             properties:
@@ -21773,16 +21908,20 @@ components:
                     type: string
             type: object
         Policy:
-            description: Results from the Security Cloud Control policies that match the search term.
             properties:
+                domainName:
+                    type: string
+                domainUid:
+                    format: uuid
+                    type: string
+                lastModifiedTime:
+                    format: date-time
+                    type: string
                 name:
-                    description: The name of the policy in Security Cloud Control.
-                    example: my-example-policy
+                    type: string
+                type:
                     type: string
                 uid:
-                    description: The unique identifier, represented as a UUID, of the policy in Security Cloud Control.
-                    example: 7131daad-e813-4b8f-8f42-be1e241e8cdb
-                    format: uuid
                     type: string
             type: object
         PolicyAnalysisData:
@@ -24092,15 +24231,6 @@ components:
                 errorMsg:
                     description: Error message if the device encountered a failure during the upgrade.
                     example: No CLI result received for device
-                    type: string
-                managedTenantDisplayName:
-                    description: Display name of the managed tenant in Security Cloud Control.
-                    example: My Managed Tenant
-                    type: string
-                managedTenantUid:
-                    description: The unique identifier, represented as a UUID, of the managed tenant in Security Cloud Control that this device belongs to.
-                    example: 7131daad-e813-4b8f-8f42-be1e241e8cdb
-                    format: uuid
                     type: string
                 name:
                     description: The name of the device.

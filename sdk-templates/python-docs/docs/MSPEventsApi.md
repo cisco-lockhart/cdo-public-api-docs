@@ -13,11 +13,97 @@ UAE | https://api.uae.security.cisco.com/firewall
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**get_msp_sal_event_device_usage**](MSPEventsApi.md#get_msp_sal_event_device_usage) | **GET** /v1/msp/events/usage/devices | Get MSP SAL Event Usage per Device
 [**get_msp_sal_event_rate_daily**](MSPEventsApi.md#get_msp_sal_event_rate_daily) | **GET** /v1/msp/events/rates/daily | Get MSP SAL Daily Event Rate
 [**get_msp_sal_event_rate_monthly**](MSPEventsApi.md#get_msp_sal_event_rate_monthly) | **GET** /v1/msp/events/rates/monthly | Get MSP SAL Monthly Event Rate
 [**get_msp_sal_event_usage**](MSPEventsApi.md#get_msp_sal_event_usage) | **GET** /v1/msp/events/usage | Get MSP SAL Event Usage
 [**get_msp_sal_event_usage_daily**](MSPEventsApi.md#get_msp_sal_event_usage_daily) | **GET** /v1/msp/events/usage/daily | Get MSP SAL Daily Event Usage
 
+
+# **get_msp_sal_event_device_usage**
+> MspSalDeviceUsagePage get_msp_sal_event_device_usage(limit=limit, offset=offset, q=q, sort=sort)
+
+Get MSP SAL Event Usage per Device
+
+Returns the event data ingested and the average event rate of each device of the managed tenants in the MSP portal that have Security Analytics and Logging (SAL) enabled, over the last 31 complete UTC days stored by the latest ingestion: the window's totals, the averages of the managed tenant's devices, and an entry for every day, zero on days without data. Devices can be filtered, sorted, and paginated, for example to list a managed tenant's busiest devices.
+
+### Example
+
+* Bearer (JWT) Authentication (bearerAuth):
+
+```python
+import scc_firewall_manager_sdk
+from scc_firewall_manager_sdk.models.msp_sal_device_usage_page import MspSalDeviceUsagePage
+from scc_firewall_manager_sdk.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://api.us.security.cisco.com/firewall
+# See configuration.py for a list of all supported configuration parameters.
+configuration = scc_firewall_manager_sdk.Configuration(
+    host = "https://api.us.security.cisco.com/firewall"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT): bearerAuth
+configuration = scc_firewall_manager_sdk.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with scc_firewall_manager_sdk.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = scc_firewall_manager_sdk.MSPEventsApi(api_client)
+    limit = '50' # str | Number of devices to return. (optional) (default to '50')
+    offset = '0' # str | Index of the first device to return. Must be 0 or a multiple of limit. (optional) (default to '0')
+    q = 'managedTenantUid:9db2e8e7-05f7-4619-a813-ffceba617cc4 AND aboveManagedTenantAverageTotalBytes:true' # str | Filter by managedTenantUid, managedTenantName, managedTenantDisplayName, payType, deviceName, aboveManagedTenantAverageTotalBytes, or aboveManagedTenantAverageEventsPerSecond using Lucene syntax. managedTenantUid, payType and the above-average flags use an exact match. Name fields use case-insensitive matching; use '*' for wildcard matching. (optional)
+    sort = ['totalBytes:desc'] # List[str] | Sort by totalBytes or averageEventsPerSecond. Append :asc or :desc (uppercase directions are also accepted); a bare field sorts ascending. Repeat sort parameters to apply clauses in the supplied order. Devices are then ordered by managed tenant UID and device name, which is also the order when sort is omitted. (optional)
+
+    try:
+        # Get MSP SAL Event Usage per Device
+        api_response = api_instance.get_msp_sal_event_device_usage(limit=limit, offset=offset, q=q, sort=sort)
+        print("The response of MSPEventsApi->get_msp_sal_event_device_usage:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling MSPEventsApi->get_msp_sal_event_device_usage: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **limit** | **str**| Number of devices to return. | [optional] [default to &#39;50&#39;]
+ **offset** | **str**| Index of the first device to return. Must be 0 or a multiple of limit. | [optional] [default to &#39;0&#39;]
+ **q** | **str**| Filter by managedTenantUid, managedTenantName, managedTenantDisplayName, payType, deviceName, aboveManagedTenantAverageTotalBytes, or aboveManagedTenantAverageEventsPerSecond using Lucene syntax. managedTenantUid, payType and the above-average flags use an exact match. Name fields use case-insensitive matching; use &#39;*&#39; for wildcard matching. | [optional] 
+ **sort** | [**List[str]**](str.md)| Sort by totalBytes or averageEventsPerSecond. Append :asc or :desc (uppercase directions are also accepted); a bare field sorts ascending. Repeat sort parameters to apply clauses in the supplied order. Devices are then ordered by managed tenant UID and device name, which is also the order when sort is omitted. | [optional] 
+
+### Return type
+
+[**MspSalDeviceUsagePage**](MspSalDeviceUsagePage.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | SAL device usage for the devices of enabled managed tenants |  -  |
+**500** | Internal server error. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **get_msp_sal_event_rate_daily**
 > MspSalRateDailyPage get_msp_sal_event_rate_daily(time_range, limit=limit, offset=offset, q=q, sort=sort)
