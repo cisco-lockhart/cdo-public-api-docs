@@ -24,6 +24,7 @@ Name | Type | Description | Notes
 **firewall_mode** | **str** | (ASAs only) The firewall operating mode of the device. | [optional] 
 **ftd_cluster_info** | [**FtdClusterInfo**](FtdClusterInfo.md) |  | [optional] 
 **ftd_ha_info** | [**FtdHaInfo**](FtdHaInfo.md) |  | [optional] 
+**ftd_performance_tier** | **str** | (FTDvs only) The FTDv supports performance-tiered licensing that provides different throughput levels and VPN connection limits based on deployment requirements. This field specifies the performance tier of the FTD. | [optional] 
 **hardware_model** | **str** | (ASAs, FDM-managed FTDs, and FMC-managed FTDs only) The hardware model of the device | [optional] 
 **labels** | [**Labels**](Labels.md) |  | [optional] 
 **managed_scc_organization_uid** | **str** | The unique identifier, represented as a UUID, of the managed organization on Security Cloud Control that this device belongs to. | [optional] 
