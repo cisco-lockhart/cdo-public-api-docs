@@ -455,11 +455,11 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **get_msp_sal_tenant_summary**
-> MspSalTenantSummaryDto get_msp_sal_tenant_summary()
+> MspSalTenantSummaryDto get_msp_sal_tenant_summary(time_range)
 
 Get MSP SAL Tenant Summary
 
-Returns the MSP portal's managed tenant counts for Security Analytics and Logging (SAL) enablement and event usage.
+Returns the MSP portal's managed tenant counts for Security Analytics and Logging (SAL) enablement and event usage. Only salEnabledWithUsageCount depends on timeRange; the other counts reflect the current SAL state.
 
 ### Example
 
@@ -491,10 +491,11 @@ configuration = scc_firewall_manager_sdk.Configuration(
 with scc_firewall_manager_sdk.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = scc_firewall_manager_sdk.MSPEventsApi(api_client)
+    time_range = 'time_range_example' # str | UTC calendar-month range to count usage over, ending with the current UTC calendar month. 1M is the current month, 3M adds the previous two months, 6M the previous five, and 1Y the previous eleven. Each range starts on the 1st of its earliest month (UTC).
 
     try:
         # Get MSP SAL Tenant Summary
-        api_response = api_instance.get_msp_sal_tenant_summary()
+        api_response = api_instance.get_msp_sal_tenant_summary(time_range)
         print("The response of MSPEventsApi->get_msp_sal_tenant_summary:\n")
         pprint(api_response)
     except Exception as e:
@@ -505,7 +506,10 @@ with scc_firewall_manager_sdk.ApiClient(configuration) as api_client:
 
 ### Parameters
 
-This endpoint does not need any parameter.
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **time_range** | **str**| UTC calendar-month range to count usage over, ending with the current UTC calendar month. 1M is the current month, 3M adds the previous two months, 6M the previous five, and 1Y the previous eleven. Each range starts on the 1st of its earliest month (UTC). | 
 
 ### Return type
 
