@@ -2,16 +2,6 @@
 
 ## Added
 
-### Device Health
-FTD health monitoring is now generally available. Health metrics are collected automatically for cdFMC-managed FTD devices.
-
-- Endpoint to [get time-series health metrics for one or more FTD devices](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-time-series-health-metrics-for-one-or-more-ftd-devices) (`GET /v1/inventory/devices/ftds/health/metrics`).
-- Endpoint to [get time-series interface metrics for an FTD device](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-time-series-interface-metrics-for-an-ftd-device) (`GET /v1/inventory/devices/ftds/health/{deviceUid}/interfaces`).
-- Endpoints to [get FTD device health metric aggregations](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-ftd-device-health-metric-aggregations) (`GET /v1/inventory/devices/ftds/health/metrics/aggregations`) and [get FTD device health metric aggregation details](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-ftd-device-health-metric-aggregation-details) (`GET /v1/inventory/devices/ftds/health/metrics/aggregations/details`).
-- Endpoints to [get FTD interface health metric aggregations](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-ftd-interface-health-metric-aggregations) (`GET /v1/inventory/devices/ftds/health/interfaces/aggregations`), [get FTD interface health metric aggregation details](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-ftd-interface-health-metric-aggregation-details) (`GET /v1/inventory/devices/ftds/health/interfaces/aggregations/details`), and [get FTD interface health metric error aggregations](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-ftd-interface-health-metric-error-aggregations) (`GET /v1/inventory/devices/ftds/health/interfaces/errors/aggregations`).
-
-  The aggregation endpoints return data across all tenants that the MSP portal manages, and are available only to MSP portal API tokens.
-
 ### Security Analytics and Logging
 - Endpoint to [get SAL event rate](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-sal-event-rate) (`GET /v1/events/rate`). Returns the tenant's average event rate, in events per second, per UTC calendar month (the default) or per UTC day for the requested time range (`1M`, `3M`, or `6M`). Set `granularity` to `DAY` for daily values. Security Analytics and Logging (SAL) must be enabled for the tenant.
 
@@ -31,11 +21,6 @@ FTD health monitoring is now generally available. Health metrics are collected a
 ### Licensing
 - The response schema for the [licenses of a Virtual Account](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-licenses-for-a-virtual-account) now documents the license fields. Previously, the published schema contained untyped items.
 - The `smartAccount` field of [MSP device license](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-licenses-for-msp-managed-devices) records now uses the correct schema, with the `parent` and `virtual` fields. Previously, the published schema contained the Smart Account fields.
-
-## Deprecations
-
-### Device Health
-- The replacement for the deprecated [get health metrics on devices managed by the FMC](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-health-metrics-on-devices-managed-by-the-fmc-cdfmc-only) endpoint (`GET /v1/inventory/managers/{fmcUid}/health/metrics`) is now available. Migrate to the [get time-series health metrics for one or more FTD devices](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-time-series-health-metrics-for-one-or-more-ftd-devices) endpoint (`GET /v1/inventory/devices/ftds/health/metrics`). The deprecated endpoint will be removed in a subsequent release.
 
 ## Removed
 
