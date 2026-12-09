@@ -7968,8 +7968,20 @@ paths:
                 - MSP Events
     /v1/msp/events/tenants/summary:
         get:
-            description: Returns the MSP portal's managed tenant counts for Security Analytics and Logging (SAL) enablement and event usage.
+            description: Returns the MSP portal's managed tenant counts for Security Analytics and Logging (SAL) enablement and event usage. Only salEnabledWithUsageCount depends on timeRange; the other counts reflect the current SAL state.
             operationId: getMspSalTenantSummary
+            parameters:
+                - description: UTC calendar-month range to count usage over, ending with the current UTC calendar month. 1M is the current month, 3M adds the previous two months, 6M the previous five, and 1Y the previous eleven. Each range starts on the 1st of its earliest month (UTC).
+                  in: query
+                  name: timeRange
+                  required: true
+                  schema:
+                    enum:
+                        - 1M
+                        - 3M
+                        - 6M
+                        - 1Y
+                    type: string
             responses:
                 "200":
                     content:
@@ -8176,6 +8188,36 @@ paths:
             security:
                 - bearerAuth: []
             summary: Get MSP SAL Event Usage per Device
+            tags:
+                - MSP Events
+    /v1/msp/events/usage/export:
+        post:
+            description: This is an asynchronous operation to export, in CSV format, the SAL event usage of every managed tenant in the MSP portal that has Security Analytics and Logging (SAL) enabled and matches the query. Each row holds a managed tenant's totals and monthly averages for the requested time range, and its usage for each UTC calendar month in that range. Once complete, the file can be downloaded using a presigned AWS S3 URL specified in the entityUrl field of the transaction that expires in 1 hour.
+            operationId: exportMspSalEventUsage
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/MspSalUsageExportInput'
+                required: true
+            responses:
+                "202":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CdoTransaction'
+                    description: Security Cloud Control Transaction object that can be used to track the status of the export. Once complete, the <code>entityUrl</code> field of the transaction will contain a presigned AWS S3 URL, valid for 1 hour, to download the exported file.
+                "400":
+                    $ref: '#/components/responses/http400BadRequest'
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Internal server error.
+            security:
+                - bearerAuth: []
+            summary: Export MSP SAL Event Usage
             tags:
                 - MSP Events
     /v1/msp/inventory/devices:
@@ -14562,6 +14604,7 @@ components:
                         - EXPORT_DEVICE_LICENSES
                         - EXPORT_TENANT_LICENSES
                         - EXPORT_TENANTS
+                        - EXPORT_MSP_SAL_EVENT_USAGE
                         - EXPORT_DETECTION_EVENTS
                         - EXPORT_DEPLOYMENT_RUNS
                         - PROVISION_SDWAN_SAL_RESOURCES
@@ -15214,13 +15257,18 @@ components:
                 - upgradeType
             type: object
         CompletionStatusDto:
-            description: The completion status of the deployment on the device.
+            description: The completion status of the upgrade on the device.
             properties:
+                completedAt:
+                    description: 'Time (UTC; represented using the RFC-3339 standard) when this completion status became terminal. Note: this field is only populated when the upgrade run status is in a terminal state.'
+                    example: 2026-04-15T18:00:10.123Z
+                    format: date-time
+                    type: string
                 message:
                     description: A message, indicating current progress, returned from the device.
                     type: string
                 name:
-                    description: 'The name of the device. Note: this will be the name of the node on the cdFMC if the device is part of an HA pair or cluster.'
+                    description: 'Name of the device. Note: this will be the name of the node on the cdFMC if the device is part of an HA pair or cluster.'
                     type: string
                 nodeType:
                     description: (HA Pairs and clusters only) The node type of the device.
@@ -15231,12 +15279,12 @@ components:
                         - CLUSTER_DATA
                     type: string
                 percentageComplete:
-                    description: The percentage completion of the current task being performed
+                    description: Percentage completion of the current task being performed.
                     format: double
                     type: number
             type: object
         ConfigState:
-            description: The distinct config states for the devices managed by the MSP Portal.
+            description: The distinct config states for the devices in the Security Cloud Control tenant.
             enum:
                 - NO_CONFIG
                 - SYNCED
@@ -15253,7 +15301,7 @@ components:
             example: EVERY_6_HOURS
             type: string
         ConflictDetectionState:
-            description: The distinct conflict detection states for the devices managed by the MSP Portal.
+            description: The distinct conflict detection states for the devices in the Security Cloud Control tenant.
             enum:
                 - CONFLICT_DETECTED
                 - NO_CONFLICTS
@@ -15271,7 +15319,7 @@ components:
                     type: array
             type: object
         ConnectivityState:
-            description: The distinct connectivity states for the devices managed by the MSP Portal.
+            description: The distinct connectivity states for the devices in the Security Cloud Control tenant.
             enum:
                 - ONLINE
                 - UNREACHABLE
@@ -15282,7 +15330,7 @@ components:
                 - NEW_CERT_DETECTED
             type: string
         ConnectorType:
-            description: The type of the connector that will be used to communicate with the device.
+            description: The type of the connector that will be used to communicate with the device. Security Cloud Control can communicate with your device using either a Cloud Connector (CDG) or a Secure Device Connector (SDC).
             enum:
                 - SDC
                 - CDG
@@ -16379,7 +16427,7 @@ components:
                     type: string
             type: object
         DeviceRole:
-            description: The roles that this device performs on the network.
+            description: The distinct device roles for the devices in the Security Cloud Control tenant.
             enum:
                 - FTD_RA_VPN_HEADEND
                 - ASA_RA_VPN_HEADEND
@@ -16387,7 +16435,6 @@ components:
                 - ZTNA_PROVIDER
                 - ANYCONNECT_VPN_HEAD_END
                 - UNIVERSAL_ZTNA_HEADEND
-            example: ASA_RA_VPN_HEADEND
             type: string
         DeviceUpgradeStatusDto:
             description: Set of device UIDs that are part of this upgrade run.
@@ -16619,7 +16666,7 @@ components:
                 - AZURE_VNET
                 - DUO_ADMIN_PANEL
                 - UMBRELLA_ORGANIZATION
-            example: CDFMC_MANAGED_FTD
+            example: ASA
             type: string
         ErrorDetails:
             description: Detailed error information reported for this device during deployment.
@@ -16826,7 +16873,7 @@ components:
             properties:
                 query:
                     description: The query to execute in order to generate the export. Use the Lucene Query Syntax to construct your query. You can use this to filter the entities included in your export.
-                    example: licenseType:TERM AND complianceStatus:IN_COMPLIANCE
+                    example: deviceType:CDFMC_MANAGED_FTD AND connectivityState:ONLINE
                     type: string
             type: object
         ExtendedNatRuleData:
@@ -16907,7 +16954,7 @@ components:
                     type: string
             type: object
         FmcDeviceRecord:
-            description: (FMC-managed FTDs only) The device record in FMC. A FMC-managed device on SCC can also be accessed directly using the FMC APIs; this field provides details.
+            description: (FMC-managed FTDs and cdFMC-managed chassis devices only) The device record in FMC. A FMC-managed device on SCC can also be accessed directly using the FMC APIs; this field provides details.
             properties:
                 link:
                     description: The endpoint to access this resource from on the FMC.
@@ -17287,7 +17334,7 @@ components:
                 - deviceUids
             type: object
         FtdHaInfo:
-            description: '(High Availability Devices managed by FMC only) High-Available information information. Note: Security Cloud Control represents all of the nodes on an FTD cluster in a single device record with the UID of the cluster control node.'
+            description: '(High Availability Devices managed by FMC only) High-Availability Pair information. Note: Security Cloud Control represents all of the nodes on an FTD cluster in a single device record with the UID of the cluster control node.'
             properties:
                 currentRole:
                     description: '(on-prem FMC-managed FTDs only) Information on the current role of the node in the HA Pair. Note: Each node in an on-prem-FMC-managed FTD HA Pair is represented as a separate device entry in the API response.'
@@ -17960,6 +18007,7 @@ components:
             type: object
         Labels:
             description: Labels used to identify/tag Security Cloud Control entities.
+            nullable: true
             properties:
                 groupedLabels:
                     additionalProperties:
@@ -19066,6 +19114,10 @@ components:
                     $ref: '#/components/schemas/FtdClusterInfo'
                 ftdHaInfo:
                     $ref: '#/components/schemas/FtdHaInfo'
+                ftdPerformanceTier:
+                    description: (FTDvs only) The FTDv supports performance-tiered licensing that provides different throughput levels and VPN connection limits based on deployment requirements. This field specifies the performance tier of the FTD.
+                    example: FTDv5
+                    type: string
                 hardwareModel:
                     description: (ASAs, FDM-managed FTDs, and FMC-managed FTDs only) The hardware model of the device
                     type: string
@@ -19977,7 +20029,7 @@ components:
                     format: int64
                     type: integer
                 salEnabledWithUsageCount:
-                    description: SAL-enabled managed tenants whose combined firewall and SD-WAN event usage totals more than zero bytes over the current UTC calendar month and the previous 11 months.
+                    description: SAL-enabled managed tenants with a valid API token whose combined firewall and SD-WAN event usage totals more than zero bytes within the requested timeRange (UTC calendar months ending with the current month). Each tenant is counted once.
                     example: 900
                     format: int64
                     type: integer
@@ -20065,6 +20117,24 @@ components:
                     example: 0
                     format: int32
                     type: integer
+            type: object
+        MspSalUsageExportInput:
+            properties:
+                query:
+                    description: Filter by managedTenantName, managedTenantDisplayName, or payType using Lucene syntax, with the same matching as the q parameter of Get MSP SAL Event Usage. Omit it to export every SAL-enabled managed tenant.
+                    example: managedTenantName:*soln23* AND payType:INTERNAL
+                    type: string
+                timeRange:
+                    description: UTC calendar-month range to include.
+                    enum:
+                        - 1M
+                        - 3M
+                        - 6M
+                        - 1Y
+                    example: 3M
+                    type: string
+            required:
+                - timeRange
             type: object
         MspSalUsageItemDto:
             description: SAL event usage for one managed tenant.
@@ -21421,20 +21491,16 @@ components:
                     type: string
             type: object
         Policy:
+            description: Results from the Security Cloud Control policies that match the search term.
             properties:
-                domainName:
-                    type: string
-                domainUid:
-                    format: uuid
-                    type: string
-                lastModifiedTime:
-                    format: date-time
-                    type: string
                 name:
-                    type: string
-                type:
+                    description: The name of the policy in Security Cloud Control.
+                    example: my-example-policy
                     type: string
                 uid:
+                    description: The unique identifier, represented as a UUID, of the policy in Security Cloud Control.
+                    example: 7131daad-e813-4b8f-8f42-be1e241e8cdb
+                    format: uuid
                     type: string
             type: object
         PolicyAnalysisData:
@@ -23958,7 +24024,7 @@ components:
                     type: integer
             type: object
         UserRole:
-            description: Roles associated with this user in Security Cloud Control.
+            description: The role of the user this token belongs to. The user can be API-only or a human.
             enum:
                 - ROLE_ADMIN
                 - ROLE_SUPER_ADMIN
@@ -23969,7 +24035,6 @@ components:
                 - ROLE_FWAAS
                 - ROLE_PASSIVE_IDENTITY_AGENT
                 - ROLE_OPERATIONAL_ADMIN
-            example: '[ROLE_ADMIN]'
             type: string
         Value:
             description: The list of values removed from this entity as part of the change.

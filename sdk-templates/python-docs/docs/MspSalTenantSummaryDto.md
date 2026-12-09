@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **managed_tenant_count** | **int** | Total managed tenants in the MSP portal. | [optional] 
 **sal_enabled_count** | **int** | Managed tenants with SAL enabled and a valid API token. Tenants with an invalid API token are no longer refreshed, so their SAL status is not trusted. | [optional] 
-**sal_enabled_with_usage_count** | **int** | SAL-enabled managed tenants whose combined firewall and SD-WAN event usage totals more than zero bytes over the current UTC calendar month and the previous 11 months. | [optional] 
+**sal_enabled_with_usage_count** | **int** | SAL-enabled managed tenants with a valid API token whose combined firewall and SD-WAN event usage totals more than zero bytes within the requested timeRange (UTC calendar months ending with the current month). Each tenant is counted once. | [optional] 
 **sal_not_enabled_count** | **int** | Managed tenants not counted in salEnabledCount: SAL disabled, unknown, or unrecorded, or an invalid API token. | [optional] 
 
 ## Example
