@@ -1,3 +1,39 @@
+# Version 1.25.0 (2026-12-10)
+
+## Added
+
+### Security Analytics and Logging
+- Endpoint to [get SAL event rate](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-sal-event-rate) (`GET /v1/events/rate`). Returns the tenant's average event rate, in events per second, per UTC calendar month (the default) or per UTC day for the requested time range (`1M`, `3M`, or `6M`). Set `granularity` to `DAY` for daily values. Security Analytics and Logging (SAL) must be enabled for the tenant.
+
+### MSP
+- Endpoint to [get MSP SAL tenant summary](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-msp-sal-tenant-summary) (`GET /v1/msp/events/tenants/summary`). Returns the number of managed tenants in the MSP portal, the number with SAL enabled and not enabled, and the number of SAL-enabled managed tenants that have ingested event data in the requested time range. The `timeRange` query parameter is required (`1M`, `3M`, `6M`, or `1Y`, in UTC calendar months ending with the current month), and only affects the number of tenants that have ingested event data. Managed tenants with an invalid API token are not counted as SAL-enabled.
+- Endpoints to [get MSP SAL daily event rate](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-msp-sal-daily-event-rate) (`GET /v1/msp/events/rates/daily`) and [get MSP SAL monthly event rate](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-msp-sal-monthly-event-rate) (`GET /v1/msp/events/rates/monthly`). Return the average number of firewall and SD-WAN events per second sent by each managed tenant in the MSP portal that has Security Analytics and Logging (SAL) enabled, with the average and peak rate for the requested time range (`1M`, `3M`, or `6M`) and a rate entry for each UTC day or calendar month. Results can be filtered by `managedTenantName`, `managedTenantDisplayName`, or `payType`, sorted, and paginated.
+- Endpoint to [get MSP SAL daily event usage](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-msp-sal-daily-event-usage) (`GET /v1/msp/events/usage/daily`). Returns the amount of firewall and SD-WAN event data ingested per UTC day by each managed tenant in the MSP portal that has SAL enabled, together with totals and daily averages for the requested time range (`1M`, `3M`, `6M`, or `1Y`). Results can be filtered by `managedTenantName`, `managedTenantDisplayName`, or `payType`, sorted, and paginated.
+- Endpoint to [get MSP SAL event usage per device](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-msp-sal-event-usage-per-device) (`GET /v1/msp/events/usage/devices`). Returns the event data ingested and the average event rate of each device of the managed tenants that have SAL enabled, over the last 31 complete UTC days, with an entry for each day. Results can be filtered by `managedTenantUid`, `managedTenantName`, `managedTenantDisplayName`, `payType`, `deviceName`, `aboveManagedTenantAverageTotalBytes`, or `aboveManagedTenantAverageEventsPerSecond`, sorted by `totalBytes` or `averageEventsPerSecond`, and paginated.
+- Endpoint to [export MSP SAL event usage](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/export-msp-sal-event-usage) to CSV (`POST /v1/msp/events/usage/export`). Exports one row for each managed tenant in the MSP portal that has SAL enabled, with its totals, monthly averages, and usage for each UTC calendar month in the requested time range (`1M`, `3M`, `6M`, or `1Y`). The optional `query` field filters by `managedTenantName`, `managedTenantDisplayName`, or `payType`. This asynchronous operation produces a CSV file, which can be downloaded using a pre-signed URL that expires after one hour.
+
+### Transactions
+- Added new transaction type: `EXPORT_MSP_SAL_EVENT_USAGE`.
+
+## Improvements
+
+### MSP
+- [MSP-managed device](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-msp-managed-devices) records now include the `ftdPerformanceTier` field, which specifies the performance tier of FTDv devices (for example, `FTDv5`).
+
+### Security Analytics and Logging
+- [SAL event usage](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-sal-event-usage) now supports the optional `granularity` query parameter. Set it to `DAY` to get one usage entry per UTC day instead of one per calendar month (`MONTH`, the default).
+
+## Fixes
+
+### Licensing
+- The response schema for the [licenses of a Virtual Account](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-licenses-for-a-virtual-account) now documents the license fields. Previously, the published schema contained untyped items.
+- The `smartAccount` field of [MSP device license](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-licenses-for-msp-managed-devices) records now uses the correct schema, with the `parent` and `virtual` fields. Previously, the published schema contained the Smart Account fields.
+
+## Removed
+
+### MSP
+- The `collectFtdHealthMetrics` field has been removed from [bulk update tenant settings](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/bulk-update-settings-for-security-cloud-control-tenants-managed-by-msp-portal) (`PATCH /v1/msp/tenants/settings`). FTD health metrics are now collected automatically, and cannot be enabled or disabled for managed tenants. Requests that only set `collectFtdHealthMetrics` are rejected with a `400` error.
+
 # Version 1.24.0 (2026-11-19)
 
 ## Added
