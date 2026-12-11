@@ -10,9 +10,10 @@ import (
 )
 
 type ComponentConflict struct {
-	Kind     string
-	Name     string
-	Versions [][]string
+	Kind        string
+	Name        string
+	Versions    [][]string
+	Differences []string
 }
 
 func (c ComponentConflict) String() string {
@@ -20,7 +21,8 @@ func (c ComponentConflict) String() string {
 	for _, services := range c.Versions {
 		groups = append(groups, "["+strings.Join(services, ", ")+"]")
 	}
-	return fmt.Sprintf("%s %q differs between services: %s", c.Kind, c.Name, strings.Join(groups, " vs "))
+	return fmt.Sprintf("%s %q differs between services: %s; differs at: %s",
+		c.Kind, c.Name, strings.Join(groups, " vs "), strings.Join(c.Differences, ", "))
 }
 
 func FindComponentConflicts(serviceSpecs map[string]*models.OpenAPI) []ComponentConflict {
@@ -78,11 +80,57 @@ func findConflicts(
 
 	conflicts := make([]ComponentConflict, 0, len(names))
 	for _, name := range names {
-		versions := make([][]string, 0, len(versionsByName[name]))
-		for _, version := range versionsByName[name] {
+		componentVersions := versionsByName[name]
+		versions := make([][]string, 0, len(componentVersions))
+		differences := make(map[string]bool)
+		for _, version := range componentVersions {
 			versions = append(versions, version.services)
+			collectDifferences(componentVersions[0].content, version.content, "", differences)
 		}
-		conflicts = append(conflicts, ComponentConflict{Kind: kind, Name: name, Versions: versions})
+		conflicts = append(conflicts, ComponentConflict{
+			Kind:        kind,
+			Name:        name,
+			Versions:    versions,
+			Differences: sortedKeys(differences),
+		})
 	}
 	return conflicts
+}
+
+func collectDifferences(a interface{}, b interface{}, path string, differences map[string]bool) {
+	aMap, aIsMap := a.(map[string]interface{})
+	bMap, bIsMap := b.(map[string]interface{})
+	if aIsMap && bIsMap {
+		for key := range aMap {
+			collectDifferences(aMap[key], bMap[key], joinPath(path, key), differences)
+		}
+		for key := range bMap {
+			if _, exists := aMap[key]; !exists {
+				differences[joinPath(path, key)] = true
+			}
+		}
+		return
+	}
+	if !reflect.DeepEqual(a, b) {
+		if path == "" {
+			path = "(root)"
+		}
+		differences[path] = true
+	}
+}
+
+func joinPath(path string, key string) string {
+	if path == "" {
+		return key
+	}
+	return path + "." + key
+}
+
+func sortedKeys(set map[string]bool) []string {
+	keys := make([]string, 0, len(set))
+	for key := range set {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	return keys
 }

@@ -56,7 +56,7 @@ var _ = Describe("FindComponentConflicts", func() {
 
 		// then
 		Expect(conflicts).To(Equal([]services.ComponentConflict{
-			{Kind: "schema", Name: "Labels", Versions: [][]string{{"service1"}, {"service2"}}},
+			{Kind: "schema", Name: "Labels", Versions: [][]string{{"service1"}, {"service2"}}, Differences: []string{"nullable"}},
 		}))
 	})
 
@@ -73,7 +73,7 @@ var _ = Describe("FindComponentConflicts", func() {
 
 		// then
 		Expect(conflicts).To(Equal([]services.ComponentConflict{
-			{Kind: "schema", Name: "Labels", Versions: [][]string{{"service-a"}, {"service-b", "service-c"}}},
+			{Kind: "schema", Name: "Labels", Versions: [][]string{{"service-a"}, {"service-b", "service-c"}}, Differences: []string{"nullable"}},
 		}))
 	})
 
@@ -101,24 +101,70 @@ var _ = Describe("FindComponentConflicts", func() {
 
 		// then
 		Expect(conflicts).To(Equal([]services.ComponentConflict{
-			{Kind: "schema", Name: "Device", Versions: [][]string{{"service1"}, {"service2"}}},
-			{Kind: "schema", Name: "Zone", Versions: [][]string{{"service1"}, {"service2"}}},
-			{Kind: "response", Name: "NotFound", Versions: [][]string{{"service1"}, {"service2"}}},
+			{Kind: "schema", Name: "Device", Versions: [][]string{{"service1"}, {"service2"}}, Differences: []string{"description"}},
+			{Kind: "schema", Name: "Zone", Versions: [][]string{{"service1"}, {"service2"}}, Differences: []string{"description"}},
+			{Kind: "response", Name: "NotFound", Versions: [][]string{{"service1"}, {"service2"}}, Differences: []string{"description"}},
+		}))
+	})
+
+	It("should list nested paths and paths that only some versions have", func() {
+		// given
+		serviceSpecs := map[string]*models.OpenAPI{
+			"service1": specWith(map[string]interface{}{
+				"CompletionStatus": map[string]interface{}{
+					"description": "Deployment completion status",
+					"properties": map[string]interface{}{
+						"name":        map[string]interface{}{"type": "string", "description": "Device name"},
+						"completedAt": map[string]interface{}{"type": "string"},
+					},
+				},
+			}, nil),
+			"service2": specWith(map[string]interface{}{
+				"CompletionStatus": map[string]interface{}{
+					"description": "Deployment completion status",
+					"properties": map[string]interface{}{
+						"name":    map[string]interface{}{"type": "string", "description": "Name of the device"},
+						"message": map[string]interface{}{"type": "string"},
+					},
+				},
+			}, nil),
+			"service3": specWith(map[string]interface{}{
+				"CompletionStatus": map[string]interface{}{
+					"description": "Upgrade completion status",
+					"properties": map[string]interface{}{
+						"name":        map[string]interface{}{"type": "string", "description": "Device name"},
+						"completedAt": map[string]interface{}{"type": "string"},
+					},
+				},
+			}, nil),
+		}
+
+		// when
+		conflicts := services.FindComponentConflicts(serviceSpecs)
+
+		// then
+		Expect(conflicts).To(HaveLen(1))
+		Expect(conflicts[0].Differences).To(Equal([]string{
+			"description",
+			"properties.completedAt",
+			"properties.message",
+			"properties.name.description",
 		}))
 	})
 
 	It("should describe which services publish each version", func() {
 		// given
 		conflict := services.ComponentConflict{
-			Kind:     "schema",
-			Name:     "Labels",
-			Versions: [][]string{{"api-facade"}, {"device-deployment", "msp-api"}},
+			Kind:        "schema",
+			Name:        "Labels",
+			Versions:    [][]string{{"api-facade"}, {"device-deployment", "msp-api"}},
+			Differences: []string{"nullable", "properties.ungroupedLabels.description"},
 		}
 
 		// when
 		description := conflict.String()
 
 		// then
-		Expect(description).To(Equal(`schema "Labels" differs between services: [api-facade] vs [device-deployment, msp-api]`))
+		Expect(description).To(Equal(`schema "Labels" differs between services: [api-facade] vs [device-deployment, msp-api]; differs at: nullable, properties.ungroupedLabels.description`))
 	})
 })
