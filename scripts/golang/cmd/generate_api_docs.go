@@ -62,6 +62,10 @@ var generateCmd = &cobra.Command{
 		}
 		spinner.Success("OpenAPI specs merged successfully")
 
+		for _, conflict := range services.FindComponentConflicts(serviceSpecs) {
+			pterm.Warning.Println(conflict.String())
+		}
+
 		spinner, _ = pterm.DefaultSpinner.Start(fmt.Sprintf("Marshalling merged spec to YAML and writing to %s...", outputFile))
 		yamlData, err := yaml.Marshal(mergedSpec)
 		if err != nil {
