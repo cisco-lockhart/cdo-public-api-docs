@@ -30,6 +30,8 @@ services:
     url: "https://staging.manage.security.cisco.com/api/platform/fmc-task-service/v3/api-docs.yaml"
   - name: "sal-api"
     url: "https://staging.manage.security.cisco.com/api/platform/sal-api/v3/api-docs.yaml"
+  - name: "policy-impact-analyser"
+    url: "https://staging.manage.security.cisco.com/api/platform/policy-impact-analyser/v3/api-docs.yaml/public"
 cdfmc:
   url: "https://demo-red.app.us.cdo.cisco.com/api/api-explorer/fmc_oas3.json"
 info:
