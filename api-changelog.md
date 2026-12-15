@@ -1,3 +1,29 @@
+# Version 1.26.0 (Unpublished)
+
+## Added
+
+### Policy Impact Analysis
+
+- List eligible devices and their latest analysis summaries. (`GET /v1/agenticops/policy-impact-analyses/device-summaries`)
+- Submit an analysis with explicit device UUIDs or select all eligible devices. (`POST /v1/agenticops/policy-impact-analyses`)
+- Get the aggregate result and target selection. (`GET /v1/agenticops/policy-impact-analyses/{analysisUid}`)
+- List device results for an analysis. (`GET /v1/agenticops/policy-impact-analyses/{analysisUid}/devices`)
+- Get policy impact findings for a device. (`GET /v1/agenticops/policy-impact-analyses/{analysisUid}/devices/{deviceUid}`)
+- Get the latest analysis result for a device. (`GET /v1/agenticops/policy-impact-analyses/devices/{deviceUid}/latest`)
+- Start an FMC freshness check. (`POST /v1/agenticops/policy-impact-analyses/fmcs/{fmcUid}/checks`)
+- Read the FMC check status and result. (`GET /v1/agenticops/policy-impact-analyses/fmcs/{fmcUid}/checks/{checkUid}`)
+- Request cancellation of an active analysis. (`POST /v1/agenticops/policy-impact-analyses/{analysisUid}/cancellations`)
+- Request an access-control policy summary. (`POST /v1/agenticops/policy-impact-analyses/{analysisUid}/devices/{deviceUid}/ai-policy-summaries`)
+- Read the access-control policy summary. (`GET /v1/agenticops/policy-impact-analyses/{analysisUid}/devices/{deviceUid}/ai-policy-summaries/{summaryUid}`)
+- Request an access-control rule summary. (`POST /v1/agenticops/policy-impact-analyses/{analysisUid}/devices/{deviceUid}/ai-rule-summaries`)
+- Read the access-control rule summary. (`GET /v1/agenticops/policy-impact-analyses/{analysisUid}/devices/{deviceUid}/ai-rule-summaries/{summaryUid}`)
+- Request a NAT rule summary. (`POST /v1/agenticops/policy-impact-analyses/{analysisUid}/devices/{deviceUid}/ai-nat-rule-summaries`)
+- Read the NAT rule summary. (`GET /v1/agenticops/policy-impact-analyses/{analysisUid}/devices/{deviceUid}/ai-nat-rule-summaries/{summaryUid}`)
+- Request generation of a PDF report. (`POST /v1/agenticops/policy-impact-analyses/{analysisUid}/devices/{deviceUid}/reports`)
+- Get the report status and temporary PDF download URL. (`GET /v1/agenticops/policy-impact-analyses/{analysisUid}/devices/{deviceUid}/reports/{reportUid}`)
+
+Asynchronous requests return a transaction polling URL. Use the transaction’s entity URL to retrieve the associated resource.
+
 # Version 1.25.0 (2026-12-11)
 
 ## Added
