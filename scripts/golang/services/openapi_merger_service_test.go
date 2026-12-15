@@ -143,4 +143,34 @@ var _ = Describe("MergeOpenApiSpecs", func() {
 		Expect(err).NotTo(BeNil())
 		Expect(mergedSpec).To(BeNil())
 	})
+
+	It("Should fail on schemas that differ between services", func() {
+		// given
+		serviceSpecs := map[string]*models.OpenAPI{
+			"service1": specWith(map[string]interface{}{"Labels": labelsSchema(true)}, nil),
+			"service2": specWith(map[string]interface{}{"Labels": labelsSchema(false)}, nil),
+		}
+
+		// when
+		mergedSpec, err := services.MergeOpenApiSpecs(serviceSpecs, &models.Config{})
+
+		// then
+		Expect(err).To(MatchError(ContainSubstring(`schema "Labels" differs between services: [service1] vs [service2]; differs at: nullable`)))
+		Expect(mergedSpec).To(BeNil())
+	})
+
+	It("Should merge schemas that are identical in every service", func() {
+		// given
+		serviceSpecs := map[string]*models.OpenAPI{
+			"service1": specWith(map[string]interface{}{"Labels": labelsSchema(false)}, nil),
+			"service2": specWith(map[string]interface{}{"Labels": labelsSchema(false)}, nil),
+		}
+
+		// when
+		mergedSpec, err := services.MergeOpenApiSpecs(serviceSpecs, &models.Config{})
+
+		// then
+		Expect(err).To(BeNil())
+		Expect(mergedSpec.Components.Schemas).To(HaveKey("Labels"))
+	})
 })

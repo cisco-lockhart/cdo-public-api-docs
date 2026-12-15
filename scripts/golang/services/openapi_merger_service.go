@@ -19,6 +19,14 @@ func MergeOpenApiSpecs(serviceSpecs map[string]*models.OpenAPI, config *models.C
 	mergedSpec.Components.Responses = make(map[string]interface{})
 	mergedSpec.Components.SecuritySchemes = config.SecuritySchemes
 
+	if conflicts := FindComponentConflicts(serviceSpecs); len(conflicts) > 0 {
+		messages := make([]string, 0, len(conflicts))
+		for _, conflict := range conflicts {
+			messages = append(messages, conflict.String())
+		}
+		return nil, fmt.Errorf("conflicting components found:\n%s", strings.Join(messages, "\n"))
+	}
+
 	for serviceName, spec := range serviceSpecs {
 		var prefixToAdd *string
 		for _, service := range config.Services {
