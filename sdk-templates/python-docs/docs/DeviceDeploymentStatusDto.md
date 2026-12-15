@@ -6,7 +6,7 @@ The current status of each device that is being deployed to as part of this depl
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**completion_status** | [**CompletionStatusDto**](CompletionStatusDto.md) |  | [optional] 
+**completion_status** | [**DeploymentCompletionStatusDto**](DeploymentCompletionStatusDto.md) |  | [optional] 
 **error_details** | [**List[ErrorDetails]**](ErrorDetails.md) | Detailed error information reported for this device during deployment. | [optional] 
 **error_msg** | **str** | A summary error message if the deployment failed for this device. | [optional] 
 **name** | **str** | The name of the device in SCC Firewall Manager. | [optional] 
