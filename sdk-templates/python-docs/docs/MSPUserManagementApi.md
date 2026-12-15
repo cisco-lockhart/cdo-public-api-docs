@@ -184,7 +184,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **get_api_only_users_in_msp_managed_tenant**
-> UserPage get_api_only_users_in_msp_managed_tenant(tenant_uid, limit=limit, offset=offset, q=q)
+> MspUserPage get_api_only_users_in_msp_managed_tenant(tenant_uid, limit=limit, offset=offset, q=q)
 
 Get API-only Users associated with tenant in MSP portal
 
@@ -196,7 +196,7 @@ Get a list of API-only users associated with the Security Cloud Control tenant m
 
 ```python
 import scc_firewall_manager_sdk
-from scc_firewall_manager_sdk.models.user_page import UserPage
+from scc_firewall_manager_sdk.models.msp_user_page import MspUserPage
 from scc_firewall_manager_sdk.rest import ApiException
 from pprint import pprint
 
@@ -248,7 +248,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**UserPage**](UserPage.md)
+[**MspUserPage**](MspUserPage.md)
 
 ### Authorization
 
@@ -269,7 +269,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **get_human_users_in_msp_managed_tenant**
-> UserPage get_human_users_in_msp_managed_tenant(tenant_uid, limit=limit, offset=offset, q=q)
+> MspUserPage get_human_users_in_msp_managed_tenant(tenant_uid, limit=limit, offset=offset, q=q)
 
 Get non-API-only Users associated with tenant in MSP portal
 
@@ -281,7 +281,7 @@ Get a list of (non-API-only) users associated with the Security Cloud Control te
 
 ```python
 import scc_firewall_manager_sdk
-from scc_firewall_manager_sdk.models.user_page import UserPage
+from scc_firewall_manager_sdk.models.msp_user_page import MspUserPage
 from scc_firewall_manager_sdk.rest import ApiException
 from pprint import pprint
 
@@ -333,7 +333,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**UserPage**](UserPage.md)
+[**MspUserPage**](MspUserPage.md)
 
 ### Authorization
 

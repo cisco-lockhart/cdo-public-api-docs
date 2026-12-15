@@ -5,8 +5,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**connectivity_states** | [**List[ConnectivityState]**](ConnectivityState.md) | The distinct connectivity states for the device managers managed by the MSP Portal. | [optional] 
-**device_manager_types** | [**List[EntityType]**](EntityType.md) | The distinct device manager types for the device managers managed by the MSP Portal. | [optional] 
+**connectivity_states** | [**List[MspConnectivityState]**](MspConnectivityState.md) | The distinct connectivity states for the device managers managed by the MSP Portal. | [optional] 
+**device_manager_types** | [**List[MspEntityType]**](MspEntityType.md) | The distinct device manager types for the device managers managed by the MSP Portal. | [optional] 
 **managed_tenant_display_names** | **List[str]** | The display names of the tenants that have device managers onboarded and are managed by the MSP Portal. | [optional] 
 **managed_tenant_names** | **List[str]** | The names of the tenants that have device managers onboarded and are managed by the MSP Portal. | [optional] 
 **software_versions** | **Dict[str, List[str]]** | The software versions of the device managers managed by the MSP Portal. | [optional] 

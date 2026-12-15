@@ -11288,7 +11288,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/UserPage'
+                                $ref: '#/components/schemas/MspUserPage'
                     description: List of User objects
                 "500":
                     content:
@@ -11420,7 +11420,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/UserPage'
+                                $ref: '#/components/schemas/MspUserPage'
                     description: List of User objects
                 "500":
                     content:
@@ -17627,7 +17627,7 @@ components:
                 - AZURE_VNET
                 - DUO_ADMIN_PANEL
                 - UMBRELLA_ORGANIZATION
-            example: CDFMC_MANAGED_FTD
+            example: ASA
             type: string
         ErrorDetails:
             description: Detailed error information reported for this device during deployment.
@@ -19601,6 +19601,34 @@ components:
             required:
                 - compatibleVersions
             type: object
+        MspAsaFailoverMate:
+            description: (High Availability ASAs only) Information on the failover mate of this device.
+            properties:
+                chassisSerial:
+                    description: (High Availability ASAs only) The serial number of the chassis.
+                    example: FTX20131xxx
+                    type: string
+                failoverState:
+                    description: (High Availability ASAs only) Failover state of this device.
+                    example: Primary - Active
+                    type: string
+                serial:
+                    description: (High Availability ASAs only) The serial number of the device. This is typically used for licensing, and is not the same as the chassis' serial number.
+                    example: JAD24500xxx
+                    type: string
+                softwareVersion:
+                    description: (High Availability ASAs only) The version of the software running on the device.
+                    example: 9.18.8
+                    type: string
+            type: object
+        MspAsaFailoverMode:
+            description: (ASAs only) Failover mode of the device.
+            enum:
+                - "OFF"
+                - ACTIVE_STANDBY
+                - ACTIVE_ACTIVE
+            example: ACTIVE_STANDBY
+            type: string
         MspBulkDeviceUpdateInput:
             properties:
                 deviceUids:
@@ -19658,6 +19686,42 @@ components:
                     minItems: 1
                     type: array
                     uniqueItems: true
+            type: object
+        MspClusterNode:
+            description: (cdFMC-managed FTDs only) Information on the data nodes, which are individual units within a cluster that process and forward network traffic based on policies and configurations managed by the control node.
+            properties:
+                chassisSerial:
+                    description: The serial number of the chassis on the device.
+                    example: FTX20131xxx
+                    type: string
+                name:
+                    description: The name of the node on the device.
+                    example: node-a
+                    type: string
+                serial:
+                    description: The serial number of the node on the device. This is typically used for licensing, and is not the same as the chassis' serial number.
+                    example: JAD24500xxx
+                    type: string
+                softwareVersion:
+                    description: The version of the software running on the device.
+                    example: 7.4.1
+                    type: string
+                status:
+                    description: The status of the cluster node.
+                    enum:
+                        - ADDED_OUT_OF_BOX
+                        - DISABLED
+                        - JOINING
+                        - NORMAL
+                        - NOT_AVAILABLE
+                        - UNKNOWN
+                    example: NORMAL
+                    type: string
+                uidOnFmc:
+                    description: The unique identifier, represented as a UUID, of the device on the FMC.
+                    example: 6131daad-e813-4b8f-8f42-be1e241e8cdb
+                    format: uuid
+                    type: string
             type: object
         MspCompatibleSecureClientPlatformDto:
             description: An OS and CPU architecture combination available for a Secure Client version.
@@ -19724,6 +19788,38 @@ components:
                     format: double
                     type: number
             type: object
+        MspConfigState:
+            description: The distinct config states for the devices managed by the MSP Portal.
+            enum:
+                - NO_CONFIG
+                - SYNCED
+                - NOT_SYNCED
+                - UNKNOWN
+            type: string
+        MspConflictDetectionState:
+            description: The distinct conflict detection states for the devices managed by the MSP Portal.
+            enum:
+                - CONFLICT_DETECTED
+                - NO_CONFLICTS
+            type: string
+        MspConnectivityState:
+            description: The distinct connectivity states for the devices managed by the MSP Portal.
+            enum:
+                - ONLINE
+                - UNREACHABLE
+                - BAD_CREDENTIALS
+                - UNKNOWN
+                - PENDING_SETUP
+                - PENDING
+                - NEW_CERT_DETECTED
+            type: string
+        MspConnectorType:
+            description: The type of the connector that will be used to communicate with the device.
+            enum:
+                - SDC
+                - CDG
+            example: CDG
+            type: string
         MspCreateTenantInput:
             properties:
                 addOns:
@@ -19799,7 +19895,7 @@ components:
                     example: IN_COMPLIANCE
                     type: string
                 deviceType:
-                    $ref: '#/components/schemas/EntityType'
+                    $ref: '#/components/schemas/MspEntityType'
                 isEvaluationLicenseExpired:
                     description: Indicates if the evaluation license has expired. This field is only relevant if the license status is EVALUATION.
                     example: false
@@ -19873,6 +19969,50 @@ components:
                     format: int32
                     type: integer
             type: object
+        MspDeviceMaintenanceWindow:
+            description: The maintenance window configuration for the device.
+            properties:
+                currentEnd:
+                    description: 'End time of the current maintenance window in ISO 8601 format. Note: This field is only populated when isMaintenanceWindowOpen is true.'
+                    example: 2025-06-21T04:00:00Z
+                    type: string
+                currentStart:
+                    description: 'Start time of the current maintenance window in ISO 8601 format. Note: This field is only populated when isMaintenanceWindowOpen is true.'
+                    example: 2025-06-21T02:00:00Z
+                    type: string
+                durationMinutes:
+                    description: Duration of the maintenance window in minutes.
+                    example: 120
+                    format: int32
+                    type: integer
+                isOpen:
+                    description: Indicates whether the maintenance window is currently open.
+                    example: true
+                    type: boolean
+                nextEnd:
+                    description: End time of the next scheduled maintenance window in ISO 8601 format.
+                    example: 2025-06-28T04:00:00Z
+                    type: string
+                nextStart:
+                    description: Start time of the next scheduled maintenance window in ISO 8601 format.
+                    example: 2025-06-28T02:00:00Z
+                    type: string
+                startCron:
+                    description: 'CRON expression defining the scheduled start time of the maintenance window in format: Minute, Hour, Day of Month, Month, Day of Week.'
+                    example: '* 12 * * *'
+                    type: string
+            type: object
+        MspDeviceRole:
+            description: The roles that this device performs on the network.
+            enum:
+                - FTD_RA_VPN_HEADEND
+                - ASA_RA_VPN_HEADEND
+                - MFA_PROVIDER
+                - ZTNA_PROVIDER
+                - ANYCONNECT_VPN_HEAD_END
+                - UNIVERSAL_ZTNA_HEADEND
+            example: ASA_RA_VPN_HEADEND
+            type: string
         MspDeviceSmartAccountDto:
             description: The smart account used to license this device.
             properties:
@@ -19940,11 +20080,166 @@ components:
                     example: PERFORMING_UPGRADE
                     type: string
             type: object
+        MspEntityType:
+            description: The distinct device types for the devices managed by the MSP Portal.
+            enum:
+                - ASA
+                - CDFMC_MANAGED_FTD
+                - ONPREM_FMC_MANAGED_FTD
+                - ONPREM_FMC_MANAGED_FIREPOWER
+                - ONPREM_FMC_NGIPS
+                - FDM_MANAGED_FTD
+                - IOS
+                - ISR
+                - SSH_DEVICE
+                - GENERIC_DEVICE
+                - MERAKI_MX
+                - CDFMC_MANAGED_CHASSIS
+                - ONPREM_FMC_MANAGED_CHASSIS
+                - ONPREM_FMC
+                - CDFMC
+                - AWS_VPC
+                - AZURE_VNET
+                - DUO_ADMIN_PANEL
+                - UMBRELLA_ORGANIZATION
+            example: ASA
+            type: string
         MspExportInput:
             properties:
                 query:
                     description: The query to execute in order to generate the export. Use the Lucene Query Syntax to construct your query. You can use this to filter the entities included in your export. Filter on the searchable fields of the exported resource; filtering on non-searchable fields is not supported.
                     example: name:my-example-tenant
+                    type: string
+            type: object
+        MspFmcDeviceRecord:
+            description: (FMC-managed FTDs only) The device record in FMC. A FMC-managed device on SCC can also be accessed directly using the FMC APIs; this field provides details.
+            properties:
+                link:
+                    description: The endpoint to access this resource from on the FMC.
+                    example: https://fmc.example.com/api/fmc_config/v1/domain/e276abec-e0f2-11e3-8169-6d9ed49b625f/devices/devicerecords/6131daad-e813-4b8f-8f42-be1e241e8cdb
+                    type: string
+                uid:
+                    description: The unique identifier, represented as a UUID, of the device on the FMC.
+                    example: 6131daad-e813-4b8f-8f42-be1e241e8cdb
+                    format: uuid
+                    type: string
+            type: object
+        MspFtdClusterInfo:
+            description: '(Device Clusters managed by FMC only) Clustering information. Note: Security Cloud Control represents all of the nodes on an FTD cluster in a single device record with the UID of the cluster control node.'
+            properties:
+                clusterName:
+                    description: The name of the cluster on the FMC.
+                    type: string
+                clusterNodeStatus:
+                    description: '(on-prem FMC-managed FTDs only) Information on the type of this node in the FTD cluster. Note: Each node in an on-prem-FMC-managed FTD cluster is represented as a separate device entry in the API.'
+                    enum:
+                        - ADDED_OUT_OF_BOX
+                        - DISABLED
+                        - JOINING
+                        - NORMAL
+                        - NOT_AVAILABLE
+                        - UNKNOWN
+                    type: string
+                clusterNodeType:
+                    description: '(on-prem FMC-managed FTDs only) Information on the type of this node in the FTD cluster. Note: Each node in an on-prem-FMC-managed FTD cluster is represented as a separate device entry in the API.'
+                    enum:
+                        - CONTROL
+                        - DATA
+                    type: string
+                clusterUid:
+                    description: The unique identifier, represented as a UUID, of the cluster, on the FMC
+                    format: uuid
+                    type: string
+                controlNode:
+                    $ref: '#/components/schemas/MspClusterNode'
+                dataNodes:
+                    description: (cdFMC-managed FTDs only) Information on the data nodes, which are individual units within a cluster that process and forward network traffic based on policies and configurations managed by the control node.
+                    items:
+                        $ref: '#/components/schemas/MspClusterNode'
+                    type: array
+            type: object
+        MspFtdHaInfo:
+            description: '(High Availability Devices managed by FMC only) High-Available information information. Note: Security Cloud Control represents all of the nodes on an FTD cluster in a single device record with the UID of the cluster control node.'
+            properties:
+                currentRole:
+                    description: '(on-prem FMC-managed FTDs only) Information on the current role of the node in the HA Pair. Note: Each node in an on-prem-FMC-managed FTD HA Pair is represented as a separate device entry in the API response.'
+                    enum:
+                        - SINGLE
+                        - ACTIVE
+                        - STANDBY
+                        - SUSPENDED
+                        - FAILED
+                        - CONFIGURATION_SYNC
+                        - NEGOTIATING
+                        - DISABLED
+                        - UNKNOWN
+                        - UNDETERMINED
+                    type: string
+                haNodeType:
+                    description: '(on-prem FMC-managed FTDs only) Information on the type of this node in the HA Pair. Note: Each node in an on-prem-FMC-managed FTD HA Pair is represented as a separate device entry in the API response.'
+                    enum:
+                        - PRIMARY
+                        - SECONDARY
+                    type: string
+                haPairName:
+                    description: The name of the HA Pair on the FMC.
+                    type: string
+                haPairUid:
+                    description: The unique identifier, represented as a UUID, of the HA Pair, on the FMC
+                    format: uuid
+                    type: string
+                primaryNode:
+                    $ref: '#/components/schemas/MspHaNode'
+                secondaryNode:
+                    $ref: '#/components/schemas/MspHaNode'
+            type: object
+        MspHaNode:
+            description: 'Information on the secondary unit in the FTD HA Pair. Note: for an on-prem FMC managed FTD, this information is available only if the `cdfmc_and_onprem_fmc_enhanced_flow` feature flag is enabled on your tenant.'
+            properties:
+                chassisSerial:
+                    description: The serial number of the chassis on the device.
+                    example: FTX20131xxx
+                    type: string
+                name:
+                    description: The name of the node on the device.
+                    example: node-a
+                    type: string
+                role:
+                    description: (cdFMC-managed FTDs only) Information on the current role of the node in the HA Pair.
+                    enum:
+                        - SINGLE
+                        - ACTIVE
+                        - STANDBY
+                        - SUSPENDED
+                        - FAILED
+                        - CONFIGURATION_SYNC
+                        - NEGOTIATING
+                        - DISABLED
+                        - UNKNOWN
+                        - UNDETERMINED
+                    type: string
+                serial:
+                    description: The serial number of the node on the device. This is typically used for licensing, and is not the same as the chassis' serial number.
+                    example: JAD24500xxx
+                    type: string
+                softwareVersion:
+                    description: The version of the software running on the device.
+                    example: 7.4.1
+                    type: string
+                status:
+                    description: The status of the HA node.
+                    enum:
+                        - NORMAL
+                        - ERROR
+                        - WARNING
+                        - DISABLED
+                        - UNKNOWN
+                    example: NORMAL
+                    type: string
+                uidOnFmc:
+                    description: The unique identifier, represented as a UUID, of the device on the FMC.
+                    example: 6131daad-e813-4b8f-8f42-be1e241e8cdb
+                    format: uuid
                     type: string
             type: object
         MspLicenseDto:
@@ -20039,25 +20334,25 @@ components:
                 cloudServiceTypes:
                     description: The distinct device types for the cloud services managed by the MSP Portal.
                     items:
-                        $ref: '#/components/schemas/EntityType'
+                        $ref: '#/components/schemas/MspEntityType'
                     type: array
                     uniqueItems: true
                 configStates:
                     description: The distinct config states for the cloud services managed by the MSP Portal.
                     items:
-                        $ref: '#/components/schemas/ConfigState'
+                        $ref: '#/components/schemas/MspConfigState'
                     type: array
                     uniqueItems: true
                 conflictDetectionStates:
                     description: The distinct conflict detection states for the cloud services managed by the MSP Portal.
                     items:
-                        $ref: '#/components/schemas/ConflictDetectionState'
+                        $ref: '#/components/schemas/MspConflictDetectionState'
                     type: array
                     uniqueItems: true
                 connectivityStates:
                     description: The distinct connectivity states for the cloud services managed by the MSP Portal.
                     items:
-                        $ref: '#/components/schemas/ConnectivityState'
+                        $ref: '#/components/schemas/MspConnectivityState'
                     type: array
                     uniqueItems: true
                 managedTenantDisplayNames:
@@ -20082,13 +20377,13 @@ components:
                     example: my-example-duo.example.com:443
                     type: string
                 cloudServiceType:
-                    $ref: '#/components/schemas/EntityType'
+                    $ref: '#/components/schemas/MspEntityType'
                 configState:
-                    $ref: '#/components/schemas/ConfigState'
+                    $ref: '#/components/schemas/MspConfigState'
                 conflictDetectionState:
-                    $ref: '#/components/schemas/ConflictDetectionState'
+                    $ref: '#/components/schemas/MspConflictDetectionState'
                 connectivityState:
-                    $ref: '#/components/schemas/ConnectivityState'
+                    $ref: '#/components/schemas/MspConnectivityState'
                 managedSccOrganizationUid:
                     description: The unique identifier, represented as a UUID, of the managed organization on Security Cloud Control that this cloud service belongs to.
                     example: 7131daad-e813-4b8f-8f42-be1e241e8cdb
@@ -20156,25 +20451,25 @@ components:
                 configStates:
                     description: The distinct config states for the devices managed by the MSP Portal.
                     items:
-                        $ref: '#/components/schemas/ConfigState'
+                        $ref: '#/components/schemas/MspConfigState'
                     type: array
                     uniqueItems: true
                 conflictDetectionStates:
                     description: The distinct conflict detection states for the devices managed by the MSP Portal.
                     items:
-                        $ref: '#/components/schemas/ConflictDetectionState'
+                        $ref: '#/components/schemas/MspConflictDetectionState'
                     type: array
                     uniqueItems: true
                 connectivityStates:
                     description: The distinct connectivity states for the devices managed by the MSP Portal.
                     items:
-                        $ref: '#/components/schemas/ConnectivityState'
+                        $ref: '#/components/schemas/MspConnectivityState'
                     type: array
                     uniqueItems: true
                 deviceTypes:
                     description: The distinct device types for the devices managed by the MSP Portal.
                     items:
-                        $ref: '#/components/schemas/EntityType'
+                        $ref: '#/components/schemas/MspEntityType'
                     type: array
                     uniqueItems: true
                 hardwareModels:
@@ -20234,9 +20529,9 @@ components:
                     example: my-example-device.example.com:443
                     type: string
                 asaFailoverMate:
-                    $ref: '#/components/schemas/AsaFailoverMate'
+                    $ref: '#/components/schemas/MspAsaFailoverMate'
                 asaFailoverMode:
-                    $ref: '#/components/schemas/AsaFailoverMode'
+                    $ref: '#/components/schemas/MspAsaFailoverMode'
                 asaFailoverState:
                     description: (High Availability ASAs only) Failover state of this device.
                     example: Primary - Active
@@ -20255,13 +20550,13 @@ components:
                     example: JMX2450Xxxx
                     type: string
                 configState:
-                    $ref: '#/components/schemas/ConfigState'
+                    $ref: '#/components/schemas/MspConfigState'
                 conflictDetectionState:
-                    $ref: '#/components/schemas/ConflictDetectionState'
+                    $ref: '#/components/schemas/MspConflictDetectionState'
                 connectivityState:
-                    $ref: '#/components/schemas/ConnectivityState'
+                    $ref: '#/components/schemas/MspConnectivityState'
                 connectorType:
-                    $ref: '#/components/schemas/ConnectorType'
+                    $ref: '#/components/schemas/MspConnectorType'
                 contextMode:
                     description: The operating context mode of the ASA device.
                     enum:
@@ -20271,25 +20566,25 @@ components:
                     example: SINGLE_CONTEXT
                     type: string
                 deviceMaintenanceWindow:
-                    $ref: '#/components/schemas/DeviceMaintenanceWindow'
+                    $ref: '#/components/schemas/MspDeviceMaintenanceWindow'
                 deviceRecordOnFmc:
-                    $ref: '#/components/schemas/FmcDeviceRecord'
+                    $ref: '#/components/schemas/MspFmcDeviceRecord'
                 deviceRoles:
                     description: The roles that this device performs on the network.
                     example: ASA_RA_VPN_HEADEND
                     items:
-                        $ref: '#/components/schemas/DeviceRole'
+                        $ref: '#/components/schemas/MspDeviceRole'
                     type: array
                 deviceType:
-                    $ref: '#/components/schemas/EntityType'
+                    $ref: '#/components/schemas/MspEntityType'
                 firewallMode:
                     description: (ASAs only) The firewall operating mode of the device.
                     example: routed
                     type: string
                 ftdClusterInfo:
-                    $ref: '#/components/schemas/FtdClusterInfo'
+                    $ref: '#/components/schemas/MspFtdClusterInfo'
                 ftdHaInfo:
-                    $ref: '#/components/schemas/FtdHaInfo'
+                    $ref: '#/components/schemas/MspFtdHaInfo'
                 ftdPerformanceTier:
                     description: (FTDvs only) The FTDv supports performance-tiered licensing that provides different throughput levels and VPN connection limits based on deployment requirements. This field specifies the performance tier of the FTD.
                     example: FTDv5
@@ -20324,7 +20619,7 @@ components:
                 merakiPhysicalDevices:
                     description: (Meraki devices only) The physical devices associated with the Meraki appliance.
                     items:
-                        $ref: '#/components/schemas/MerakiPhysicalDevice'
+                        $ref: '#/components/schemas/MspMerakiPhysicalDevice'
                     type: array
                 modelNumber:
                     description: The hardware, or virtualized hardware platform, that the device is running on (ASA-only). This field can be missing in the case of a partially onboarded device.
@@ -20371,13 +20666,13 @@ components:
                 connectivityStates:
                     description: The distinct connectivity states for the device managers managed by the MSP Portal.
                     items:
-                        $ref: '#/components/schemas/ConnectivityState'
+                        $ref: '#/components/schemas/MspConnectivityState'
                     type: array
                     uniqueItems: true
                 deviceManagerTypes:
                     description: The distinct device manager types for the device managers managed by the MSP Portal.
                     items:
-                        $ref: '#/components/schemas/EntityType'
+                        $ref: '#/components/schemas/MspEntityType'
                     type: array
                     uniqueItems: true
                 managedTenantDisplayNames:
@@ -20412,12 +20707,12 @@ components:
                     example: my-example-device.example.com:443
                     type: string
                 connectivityState:
-                    $ref: '#/components/schemas/ConnectivityState'
+                    $ref: '#/components/schemas/MspConnectivityState'
                 dedicatedCdFmcInstance:
                     description: Indicates whether the tenant's provisioned cdFMC instance is dedicated rather than shared.
                     type: boolean
                 deviceManagerType:
-                    $ref: '#/components/schemas/EntityType'
+                    $ref: '#/components/schemas/MspEntityType'
                 fmcDomainUid:
                     description: (FMC-only) The Domain UID of the FMC.
                     example: 7131daad-e813-4b8f-8f42-be1e241e8cdb
@@ -20526,7 +20821,7 @@ components:
                 configStates:
                     description: The distinct config states for the templates managed by the MSP Portal.
                     items:
-                        $ref: '#/components/schemas/ConfigState'
+                        $ref: '#/components/schemas/MspConfigState'
                     type: array
                     uniqueItems: true
                 managedTenantDisplayNames:
@@ -20556,14 +20851,14 @@ components:
                 templateTypes:
                     description: The distinct templates types for the templates managed by the MSP Portal.
                     items:
-                        $ref: '#/components/schemas/EntityType'
+                        $ref: '#/components/schemas/MspEntityType'
                     type: array
                     uniqueItems: true
             type: object
         MspManagedTemplateDto:
             properties:
                 configState:
-                    $ref: '#/components/schemas/ConfigState'
+                    $ref: '#/components/schemas/MspConfigState'
                 managedSccOrganizationUid:
                     description: The unique identifier, represented as a UUID, of the managed organization on Security Cloud Control that this template belongs to.
                     example: 7131daad-e813-4b8f-8f42-be1e241e8cdb
@@ -20595,7 +20890,7 @@ components:
                     example: 7.4.1
                     type: string
                 templateType:
-                    $ref: '#/components/schemas/EntityType'
+                    $ref: '#/components/schemas/MspEntityType'
                 tenantUid:
                     description: The unique identifier, represented as a UUID, of the MSP portal that manages this template.
                     example: 7131daad-e813-4b8f-8f42-be1e241e8cdb
@@ -20883,6 +21178,41 @@ components:
                     description: The unique identifier, represented as a UUID, of the virtual account in Security Cloud Control.
                     example: 7131daad-e813-4b8f-8f42-be1e241e8cdb
                     format: uuid
+                    type: string
+            type: object
+        MspMerakiPhysicalDevice:
+            description: Physical device information for a Meraki MX appliance.
+            properties:
+                lanIp:
+                    description: The LAN IP address assigned to the Meraki Security Appliance.
+                    example: 192.168.128.1
+                    type: string
+                latitude:
+                    description: The latitude of the location of the Meraki Security Appliance.
+                    format: double
+                    type: number
+                longitude:
+                    description: The longitude of the location of the Meraki Security Appliance.
+                    format: double
+                    type: number
+                model:
+                    description: The model of the Meraki Security Appliance.
+                    example: MX68
+                    type: string
+                notes:
+                    description: Freeform text notes describing the Meraki Security Appliance.
+                    type: string
+                serial:
+                    description: The serial number of the Meraki Security Appliance.
+                    example: Q2WI-XXXX-YY12-ZZ23
+                    type: string
+                wan1Ip:
+                    description: The IP address assigned to the first WAN link of the Meraki Security Appliance.
+                    example: 1.2.3.4
+                    type: string
+                wan2Ip:
+                    description: (Only dual-WAN capable and configured devices) The IP address assigned to the second WAN link of the Meraki Security Appliance.
+                    example: 5.6.7.8
                     type: string
             type: object
         MspSalDeviceUsageDailyItemDto:
@@ -22113,6 +22443,83 @@ components:
                     format: uuid
                     type: string
             type: object
+        MspUser:
+            description: The list of items retrieved.
+            properties:
+                apiOnlyUser:
+                    description: Whether the user is API-only, an API-only user cannot access Security Cloud Control in the UI.
+                    example: false
+                    type: boolean
+                emailAddress:
+                    description: The e-mail address in Security Cloud Control.
+                    example: ram.singh@cisco.com
+                    type: string
+                firstName:
+                    description: The first name of the user in Security Cloud Control.
+                    example: Ram
+                    type: string
+                lastName:
+                    description: The last name of the user in Security Cloud Control.
+                    example: Singh
+                    type: string
+                lastSuccessfulLogin:
+                    description: The time (UTC; represented using the RFC-3339 standard) that indicate the last time the user successfully logged in to Security Cloud Control.
+                    example: 2023-12-13T05:15:44Z
+                    format: date-time
+                    type: string
+                name:
+                    deprecated: true
+                    description: The username (e-mail address) in Security Cloud Control.
+                    example: ram.singh@cisco.com
+                    type: string
+                roles:
+                    description: Roles associated with this user in Security Cloud Control.
+                    example: '[ROLE_ADMIN]'
+                    items:
+                        $ref: '#/components/schemas/MspUserRole'
+                    type: array
+                uid:
+                    description: The unique identifier of the user in Security Cloud Control.
+                    example: 7131daad-e813-4b8f-8f42-be1e241e8cdb
+                    type: string
+            type: object
+        MspUserPage:
+            properties:
+                count:
+                    description: The total number of results available.
+                    example: 100
+                    format: int32
+                    type: integer
+                items:
+                    description: The list of items retrieved.
+                    items:
+                        $ref: '#/components/schemas/MspUser'
+                    type: array
+                limit:
+                    description: The number of results retrieved.
+                    example: 50
+                    format: int32
+                    type: integer
+                offset:
+                    description: The offset of the results retrieved. The Security Cloud Control API uses the offset field to determine the index of the first result retrieved, and will retrieve `limit` results from the offset specified.
+                    example: 0
+                    format: int32
+                    type: integer
+            type: object
+        MspUserRole:
+            description: Roles associated with this user in Security Cloud Control.
+            enum:
+                - ROLE_ADMIN
+                - ROLE_SUPER_ADMIN
+                - ROLE_READ_ONLY
+                - ROLE_DEPLOY_ONLY
+                - ROLE_EDIT_ONLY
+                - ROLE_VPN_SESSIONS_MANAGER
+                - ROLE_FWAAS
+                - ROLE_PASSIVE_IDENTITY_AGENT
+                - ROLE_OPERATIONAL_ADMIN
+            example: '[ROLE_ADMIN]'
+            type: string
         MspVirtualAccountDto:
             properties:
                 complianceStatus:
@@ -26303,7 +26710,7 @@ components:
                     example: Singh
                     type: string
                 role:
-                    $ref: '#/components/schemas/UserRole'
+                    $ref: '#/components/schemas/MspUserRole'
                 username:
                     description: The name of the user in Security Cloud Control. This must be a valid e-mail address if the user is not an API-only user.
                     example: smith@jones.com

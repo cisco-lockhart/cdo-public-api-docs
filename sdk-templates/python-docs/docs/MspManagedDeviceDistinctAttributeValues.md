@@ -5,10 +5,10 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**config_states** | [**List[ConfigState]**](ConfigState.md) | The distinct config states for the devices managed by the MSP Portal. | [optional] 
-**conflict_detection_states** | [**List[ConflictDetectionState]**](ConflictDetectionState.md) | The distinct conflict detection states for the devices managed by the MSP Portal. | [optional] 
-**connectivity_states** | [**List[ConnectivityState]**](ConnectivityState.md) | The distinct connectivity states for the devices managed by the MSP Portal. | [optional] 
-**device_types** | [**List[EntityType]**](EntityType.md) | The distinct device types for the devices managed by the MSP Portal. | [optional] 
+**config_states** | [**List[MspConfigState]**](MspConfigState.md) | The distinct config states for the devices managed by the MSP Portal. | [optional] 
+**conflict_detection_states** | [**List[MspConflictDetectionState]**](MspConflictDetectionState.md) | The distinct conflict detection states for the devices managed by the MSP Portal. | [optional] 
+**connectivity_states** | [**List[MspConnectivityState]**](MspConnectivityState.md) | The distinct connectivity states for the devices managed by the MSP Portal. | [optional] 
+**device_types** | [**List[MspEntityType]**](MspEntityType.md) | The distinct device types for the devices managed by the MSP Portal. | [optional] 
 **hardware_models** | **List[str]** | The distinct hardware models for the devices managed by the MSP Portal. | [optional] 
 **managed_tenant_display_names** | **List[str]** | The display names of the tenants that have devices onboarded and are managed by the MSP Portal. | [optional] 
 **managed_tenant_names** | **List[str]** | The names of the tenants that have devices onboarded and are managed by the MSP Portal. | [optional] 

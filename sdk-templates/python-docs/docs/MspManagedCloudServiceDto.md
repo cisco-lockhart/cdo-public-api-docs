@@ -6,10 +6,10 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **address** | **str** | The address of the cloud service (if applicable), in &lt;code&gt;host:port&lt;/code&gt; format. Security Cloud Control connects to the cloud service at this address. | [optional] 
-**cloud_service_type** | [**EntityType**](EntityType.md) |  | [optional] 
-**config_state** | [**ConfigState**](ConfigState.md) |  | [optional] 
-**conflict_detection_state** | [**ConflictDetectionState**](ConflictDetectionState.md) |  | [optional] 
-**connectivity_state** | [**ConnectivityState**](ConnectivityState.md) |  | [optional] 
+**cloud_service_type** | [**MspEntityType**](MspEntityType.md) |  | [optional] 
+**config_state** | [**MspConfigState**](MspConfigState.md) |  | [optional] 
+**conflict_detection_state** | [**MspConflictDetectionState**](MspConflictDetectionState.md) |  | [optional] 
+**connectivity_state** | [**MspConnectivityState**](MspConnectivityState.md) |  | [optional] 
 **managed_scc_organization_uid** | **str** | The unique identifier, represented as a UUID, of the managed organization on Security Cloud Control that this cloud service belongs to. | [optional] 
 **managed_tenant_display_name** | **str** | The display name of the managed tenant in CDO. | [optional] 
 **managed_tenant_name** | **str** | The name of the managed tenant in CDO. | [optional] 

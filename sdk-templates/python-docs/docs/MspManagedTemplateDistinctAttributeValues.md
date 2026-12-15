@@ -5,11 +5,11 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**config_states** | [**List[ConfigState]**](ConfigState.md) | The distinct config states for the templates managed by the MSP Portal. | [optional] 
+**config_states** | [**List[MspConfigState]**](MspConfigState.md) | The distinct config states for the templates managed by the MSP Portal. | [optional] 
 **managed_tenant_display_names** | **List[str]** | The display names of the tenants that have templates managed by the MSP Portal. | [optional] 
 **managed_tenant_names** | **List[str]** | The names of the tenants that have templates managed by the MSP Portal. | [optional] 
 **software_versions** | **Dict[str, List[str]]** | The software versions of the templates managed by the MSP Portal. | [optional] 
-**template_types** | [**List[EntityType]**](EntityType.md) | The distinct templates types for the templates managed by the MSP Portal. | [optional] 
+**template_types** | [**List[MspEntityType]**](MspEntityType.md) | The distinct templates types for the templates managed by the MSP Portal. | [optional] 
 
 ## Example
 
