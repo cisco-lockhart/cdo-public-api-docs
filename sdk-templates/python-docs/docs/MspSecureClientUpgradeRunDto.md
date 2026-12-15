@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**devices** | [**List[UpgradedDeviceDto]**](UpgradedDeviceDto.md) | The devices included in this upgrade run. | [optional] 
+**devices** | [**List[MspUpgradedDeviceDto]**](MspUpgradedDeviceDto.md) | The devices included in this upgrade run. | [optional] 
 **error_msg** | **str** | Error message if the upgrade run failed. | [optional] 
 **last_updated_time** | **datetime** | Time (UTC; represented using the RFC-3339 standard) at which the upgrade run was last updated. | [optional] 
 **managed_tenant_upgrades** | [**List[ManagedTenantUpgradeDto]**](ManagedTenantUpgradeDto.md) | Per-managed-tenant upgrade progress across this run. | [optional] 

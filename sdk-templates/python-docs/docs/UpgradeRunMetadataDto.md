@@ -6,7 +6,7 @@ Information on the progress of each upgrade run, grouped by the tenant and the h
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**devices** | [**List[DeviceUpgradeStatusDto]**](DeviceUpgradeStatusDto.md) | Set of device UIDs that are part of this upgrade run. | [optional] 
+**devices** | [**List[MspDeviceUpgradeStatusDto]**](MspDeviceUpgradeStatusDto.md) | Set of device UIDs that are part of this upgrade run. | [optional] 
 
 ## Example
 
