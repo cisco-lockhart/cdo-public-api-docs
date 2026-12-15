@@ -641,6 +641,842 @@ paths:
             summary: Sync FMC NAT policies
             tags:
                 - Policy Analysis and Optimization
+    /v1/agenticops/policy-impact-analyses:
+        post:
+            description: This is an asynchronous operation to assess policy changes under the tenant's configured cdFMC. Omit deviceUids (send an empty JSON object) to analyze all eligible devices. This operation returns a link to a transaction object that can be used to monitor the progress of the operation. The transaction entityUid identifies the analysis and entityUrl retrieves its current results. Duplicate UUIDs are analyzed once. Explicit selections contain one to 100 UUIDs and return 409 if all targets are active. All-eligible selections run asynchronously without the explicit-array cap; if no devices are eligible, or all of them are active, the analysis completes as NOT_APPLICABLE. Requires PIA enablement and Admin, Super Admin or Edit Only. Final transaction updates are best-effort; a transaction may expire two hours after its last update, including while queued. Retain entityUrl and poll that analysis resource if transaction progress is stale or the transaction disappears.
+            operationId: createPolicyImpactAnalysis
+            requestBody:
+                content:
+                    application/json:
+                        examples:
+                            All eligible devices:
+                                description: All eligible devices
+                                value: {}
+                            Selected devices:
+                                description: Selected devices
+                                value:
+                                    deviceUids:
+                                        - 22222222-2222-4222-8222-222222222222
+                        schema:
+                            $ref: '#/components/schemas/PolicyImpactAnalysisSubmissionRequest'
+                required: true
+            responses:
+                "202":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CdoTransaction'
+                    description: Analysis accepted
+                "400":
+                    $ref: '#/components/responses/http400BadRequest'
+                "401":
+                    $ref: '#/components/responses/http401Unauthorised'
+                "403":
+                    $ref: '#/components/responses/http403Forbidden'
+                "409":
+                    $ref: '#/components/responses/http409Conflict'
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Internal server error.
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Configured cdFMC temporarily unavailable
+            security:
+                - bearerAuth: []
+            summary: Create Policy Impact Analysis
+            tags:
+                - PolicyImpactAnalyser
+    /v1/agenticops/policy-impact-analyses/{analysisUid}:
+        get:
+            description: Retrieves saved analysis metadata, target selection, aggregate counts and deviceResultsUrl. No device array or query parameters are supported. Pending and failed analyses return HTTP 200. This resource is the source of truth if transaction tracking expires.
+            operationId: getPolicyImpactAnalysis
+            parameters:
+                - in: path
+                  name: analysisUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PublicPolicyImpactAnalysis'
+                    description: Saved aggregate analysis
+                "400":
+                    $ref: '#/components/responses/http400BadRequest'
+                "401":
+                    $ref: '#/components/responses/http401Unauthorised'
+                "403":
+                    $ref: '#/components/responses/http403Forbidden'
+                "404":
+                    $ref: '#/components/responses/http404NotFound'
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Internal server error.
+            security:
+                - bearerAuth: []
+            summary: Get Policy Impact Analysis
+            tags:
+                - PolicyImpactAnalyser
+    /v1/agenticops/policy-impact-analyses/{analysisUid}/cancellations:
+        post:
+            description: Requests cancellation of an active policy impact analysis. The returned transaction tracks the request and links to the parent analysis.
+            operationId: createPolicyImpactAnalysisCancellation
+            parameters:
+                - in: path
+                  name: analysisUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/JsonNode'
+            responses:
+                "202":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CdoTransaction'
+                    description: Cancellation accepted
+                "400":
+                    $ref: '#/components/responses/http400BadRequest'
+                "401":
+                    $ref: '#/components/responses/http401Unauthorised'
+                "403":
+                    $ref: '#/components/responses/http403Forbidden'
+                "404":
+                    $ref: '#/components/responses/http404NotFound'
+                "409":
+                    $ref: '#/components/responses/http409Conflict'
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Internal server error.
+            security:
+                - bearerAuth: []
+            summary: Create policy impact analysis cancellation
+            tags:
+                - PolicyImpactAnalyser
+    /v1/agenticops/policy-impact-analyses/{analysisUid}/devices:
+        get:
+            description: Retrieves compact saved device targets and results. limit is 0 through 10 (default 10), offset defaults to zero. q filters policies by analysisType using AC_POLICY or NAT_POLICY; device membership and counts are unchanged. No full view is supported.
+            operationId: getPolicyImpactAnalysisDeviceResults
+            parameters:
+                - in: path
+                  name: analysisUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - description: Page size; zero returns count only
+                  in: query
+                  name: limit
+                  schema:
+                    default: 10
+                    maximum: 10
+                    minimum: 0
+                    type: integer
+                - in: query
+                  name: offset
+                  schema:
+                    default: 0
+                    minimum: 0
+                    type: integer
+                - description: Optional analysisType filter; selects policies without changing device rows or counts
+                  in: query
+                  name: q
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PublicDeviceAnalysisPage'
+                    description: Saved device-result page
+                "400":
+                    $ref: '#/components/responses/http400BadRequest'
+                "401":
+                    $ref: '#/components/responses/http401Unauthorised'
+                "403":
+                    $ref: '#/components/responses/http403Forbidden'
+                "404":
+                    $ref: '#/components/responses/http404NotFound'
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Internal server error.
+            security:
+                - bearerAuth: []
+            summary: Get Policy Impact Analysis Device Results
+            tags:
+                - PolicyImpactAnalyser
+    /v1/agenticops/policy-impact-analyses/{analysisUid}/devices/{deviceUid}:
+        get:
+            description: Retrieves one saved device result under its analysis and cdFMC ownership. view is full (default) or compact. Optional q selects AC_POLICY or NAT_POLICY entries within policies. Pending or failed results return HTTP 200.
+            operationId: getDevicePolicyImpactAnalysis
+            parameters:
+                - in: path
+                  name: analysisUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - in: path
+                  name: deviceUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - in: query
+                  name: view
+                  schema:
+                    default: full
+                    enum:
+                        - full
+                        - compact
+                    type: string
+                - description: Optional AC_POLICY or NAT_POLICY analysisType filter
+                  in: query
+                  name: q
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PiaDeviceResult'
+                    description: Saved device analysis
+                "400":
+                    $ref: '#/components/responses/http400BadRequest'
+                "401":
+                    $ref: '#/components/responses/http401Unauthorised'
+                "403":
+                    $ref: '#/components/responses/http403Forbidden'
+                "404":
+                    $ref: '#/components/responses/http404NotFound'
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Internal server error.
+            security:
+                - bearerAuth: []
+            summary: Get Device Policy Impact Analysis
+            tags:
+                - PolicyImpactAnalyser
+    /v1/agenticops/policy-impact-analyses/{analysisUid}/devices/{deviceUid}/ai-nat-rule-summaries:
+        post:
+            description: Generates a summary of a changed NAT rule in the saved device analysis. The returned transaction links to this execution's summary. Saved evidence that cannot support a summary returns 422; an unavailable or failing summary service returns 503 or 502.
+            operationId: createPolicyImpactAnalysisNatRuleSummary
+            parameters:
+                - in: path
+                  name: analysisUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - in: path
+                  name: deviceUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/RuleSummaryRequest'
+                required: true
+            responses:
+                "202":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CdoTransaction'
+                    description: Rule summary accepted
+                "400":
+                    $ref: '#/components/responses/http400BadRequest'
+                "401":
+                    $ref: '#/components/responses/http401Unauthorised'
+                "403":
+                    $ref: '#/components/responses/http403Forbidden'
+                "404":
+                    $ref: '#/components/responses/http404NotFound'
+                "409":
+                    $ref: '#/components/responses/http409Conflict'
+                "422":
+                    $ref: '#/components/responses/http422UnprocessableEntity'
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Internal server error.
+                "502":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Summary dependency failed
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Summary dependency temporarily unavailable
+            security:
+                - bearerAuth: []
+            summary: Create NAT rule summary
+            tags:
+                - PolicyImpactAnalyser
+    /v1/agenticops/policy-impact-analyses/{analysisUid}/devices/{deviceUid}/ai-nat-rule-summaries/{summaryUid}:
+        get:
+            description: Returns the saved status and narrative for one NAT rule summary execution.
+            operationId: getPolicyImpactAnalysisNatRuleSummary
+            parameters:
+                - in: path
+                  name: analysisUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - in: path
+                  name: deviceUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - in: path
+                  name: summaryUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PublicRuleSummary'
+                    description: Saved NAT rule summary status and narrative
+                "400":
+                    $ref: '#/components/responses/http400BadRequest'
+                "401":
+                    $ref: '#/components/responses/http401Unauthorised'
+                "403":
+                    $ref: '#/components/responses/http403Forbidden'
+                "404":
+                    $ref: '#/components/responses/http404NotFound'
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Internal server error.
+            security:
+                - bearerAuth: []
+            summary: Get NAT rule summary
+            tags:
+                - PolicyImpactAnalyser
+    /v1/agenticops/policy-impact-analyses/{analysisUid}/devices/{deviceUid}/ai-policy-summaries:
+        post:
+            description: Generates an AC narrative for the saved device analysis when it has none. An existing summary is not replaced (409 SUMMARY_ALREADY_EXISTS).
+            operationId: createPolicyImpactAnalysisAcPolicySummary
+            parameters:
+                - in: path
+                  name: analysisUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - in: path
+                  name: deviceUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/PolicySummaryRequest'
+                required: true
+            responses:
+                "202":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CdoTransaction'
+                    description: Policy summary accepted
+                "400":
+                    $ref: '#/components/responses/http400BadRequest'
+                "401":
+                    $ref: '#/components/responses/http401Unauthorised'
+                "403":
+                    $ref: '#/components/responses/http403Forbidden'
+                "404":
+                    $ref: '#/components/responses/http404NotFound'
+                "409":
+                    $ref: '#/components/responses/http409Conflict'
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Internal server error.
+            security:
+                - bearerAuth: []
+            summary: Create AC policy summary
+            tags:
+                - PolicyImpactAnalyser
+    /v1/agenticops/policy-impact-analyses/{analysisUid}/devices/{deviceUid}/ai-policy-summaries/{summaryUid}:
+        get:
+            description: Returns the current AC policy summary. Supply expectedTransactionUid to verify a specific generation is still current.
+            operationId: getPolicyImpactAnalysisAcPolicySummary
+            parameters:
+                - in: query
+                  name: expectedTransactionUid
+                  schema:
+                    format: uuid
+                    type: string
+                - in: path
+                  name: analysisUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - in: path
+                  name: deviceUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - in: path
+                  name: summaryUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PublicAcPolicySummary'
+                    description: Saved AC policy summary status and narrative
+                "400":
+                    $ref: '#/components/responses/http400BadRequest'
+                "401":
+                    $ref: '#/components/responses/http401Unauthorised'
+                "403":
+                    $ref: '#/components/responses/http403Forbidden'
+                "404":
+                    $ref: '#/components/responses/http404NotFound'
+                "409":
+                    $ref: '#/components/responses/http409Conflict'
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Internal server error.
+            security:
+                - bearerAuth: []
+            summary: Get AC policy summary
+            tags:
+                - PolicyImpactAnalyser
+    /v1/agenticops/policy-impact-analyses/{analysisUid}/devices/{deviceUid}/ai-rule-summaries:
+        post:
+            description: Generates a summary of a changed access rule in the saved device analysis. The returned transaction links to this execution's summary.
+            operationId: createPolicyImpactAnalysisAcRuleSummary
+            parameters:
+                - in: path
+                  name: analysisUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - in: path
+                  name: deviceUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/RuleSummaryRequest'
+                required: true
+            responses:
+                "202":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CdoTransaction'
+                    description: Rule summary accepted
+                "400":
+                    $ref: '#/components/responses/http400BadRequest'
+                "401":
+                    $ref: '#/components/responses/http401Unauthorised'
+                "403":
+                    $ref: '#/components/responses/http403Forbidden'
+                "404":
+                    $ref: '#/components/responses/http404NotFound'
+                "409":
+                    $ref: '#/components/responses/http409Conflict'
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Internal server error.
+            security:
+                - bearerAuth: []
+            summary: Create AC rule summary
+            tags:
+                - PolicyImpactAnalyser
+    /v1/agenticops/policy-impact-analyses/{analysisUid}/devices/{deviceUid}/ai-rule-summaries/{summaryUid}:
+        get:
+            description: Returns the saved status and narrative for one AC rule summary execution.
+            operationId: getPolicyImpactAnalysisAcRuleSummary
+            parameters:
+                - in: path
+                  name: analysisUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - in: path
+                  name: deviceUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - in: path
+                  name: summaryUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PublicRuleSummary'
+                    description: Saved AC rule summary status and narrative
+                "400":
+                    $ref: '#/components/responses/http400BadRequest'
+                "401":
+                    $ref: '#/components/responses/http401Unauthorised'
+                "403":
+                    $ref: '#/components/responses/http403Forbidden'
+                "404":
+                    $ref: '#/components/responses/http404NotFound'
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Internal server error.
+            security:
+                - bearerAuth: []
+            summary: Get AC rule summary
+            tags:
+                - PolicyImpactAnalyser
+    /v1/agenticops/policy-impact-analyses/{analysisUid}/devices/{deviceUid}/reports:
+        post:
+            description: Generates or replaces the current PDF for the selected device and links to its report resource.
+            operationId: createPolicyImpactAnalysisReport
+            parameters:
+                - in: path
+                  name: analysisUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - in: path
+                  name: deviceUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/JsonNode'
+            responses:
+                "202":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CdoTransaction'
+                    description: Report accepted
+                "400":
+                    $ref: '#/components/responses/http400BadRequest'
+                "401":
+                    $ref: '#/components/responses/http401Unauthorised'
+                "403":
+                    $ref: '#/components/responses/http403Forbidden'
+                "404":
+                    $ref: '#/components/responses/http404NotFound'
+                "409":
+                    $ref: '#/components/responses/http409Conflict'
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Internal server error.
+            security:
+                - bearerAuth: []
+            summary: Create policy impact analysis report
+            tags:
+                - PolicyImpactAnalyser
+    /v1/agenticops/policy-impact-analyses/{analysisUid}/devices/{deviceUid}/reports/{reportUid}:
+        get:
+            description: Returns report status and a temporary download URL, valid for 60 minutes, when generation has completed. Admin and Super Admin only, as in the UI.
+            operationId: getPolicyImpactAnalysisReport
+            parameters:
+                - in: query
+                  name: expectedTransactionUid
+                  schema:
+                    format: uuid
+                    type: string
+                - in: path
+                  name: analysisUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - in: path
+                  name: deviceUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - in: path
+                  name: reportUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PublicPiaReport'
+                    description: Report status and temporary download URL when available
+                "400":
+                    $ref: '#/components/responses/http400BadRequest'
+                "401":
+                    $ref: '#/components/responses/http401Unauthorised'
+                "403":
+                    $ref: '#/components/responses/http403Forbidden'
+                "404":
+                    $ref: '#/components/responses/http404NotFound'
+                "409":
+                    $ref: '#/components/responses/http409Conflict'
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Internal server error.
+            security:
+                - bearerAuth: []
+            summary: Get policy impact analysis report
+            tags:
+                - PolicyImpactAnalyser
+    /v1/agenticops/policy-impact-analyses/device-summaries:
+        get:
+            description: Lists devices eligible for policy impact analysis under the configured cdFMC, including devices with no saved analysis.
+            operationId: getPolicyImpactAnalysisDeviceSummaries
+            parameters:
+                - in: query
+                  name: limit
+                  schema:
+                    default: 10
+                    maximum: 10
+                    minimum: 0
+                    type: integer
+                - in: query
+                  name: offset
+                  schema:
+                    default: 0
+                    minimum: 0
+                    type: integer
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PublicDeviceSummaryPage'
+                    description: Page of eligible devices and their latest analysis summaries
+                "400":
+                    $ref: '#/components/responses/http400BadRequest'
+                "401":
+                    $ref: '#/components/responses/http401Unauthorised'
+                "403":
+                    $ref: '#/components/responses/http403Forbidden'
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Internal server error.
+            security:
+                - bearerAuth: []
+            summary: Get device summaries
+            tags:
+                - PolicyImpactAnalyser
+    /v1/agenticops/policy-impact-analyses/devices/{deviceUid}/latest:
+        get:
+            description: Returns the newest saved attempt for the selected device, including failed and cancelled attempts.
+            operationId: getLatestDevicePolicyImpactAnalysis
+            parameters:
+                - in: path
+                  name: deviceUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PublicLatestDeviceAnalysis'
+                    description: Latest saved analysis result for the device
+                "400":
+                    $ref: '#/components/responses/http400BadRequest'
+                "401":
+                    $ref: '#/components/responses/http401Unauthorised'
+                "403":
+                    $ref: '#/components/responses/http403Forbidden'
+                "404":
+                    $ref: '#/components/responses/http404NotFound'
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Internal server error.
+            security:
+                - bearerAuth: []
+            summary: Get latest device policy impact analysis
+            tags:
+                - PolicyImpactAnalyser
+    /v1/agenticops/policy-impact-analyses/fmcs/{fmcUid}/checks:
+        post:
+            description: Reconciles freshness for eligible devices under the configured cdFMC. Poll the returned transaction and read the saved check at entityUrl.
+            operationId: createPolicyImpactAnalysisFmcCheck
+            parameters:
+                - in: path
+                  name: fmcUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/FmcCheckRequest'
+                required: true
+            responses:
+                "202":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CdoTransaction'
+                    description: Check accepted
+                "400":
+                    $ref: '#/components/responses/http400BadRequest'
+                "401":
+                    $ref: '#/components/responses/http401Unauthorised'
+                "403":
+                    $ref: '#/components/responses/http403Forbidden'
+                "404":
+                    $ref: '#/components/responses/http404NotFound'
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Internal server error.
+            security:
+                - bearerAuth: []
+            summary: Create FMC check
+            tags:
+                - PolicyImpactAnalyser
+    /v1/agenticops/policy-impact-analyses/fmcs/{fmcUid}/checks/{checkUid}:
+        get:
+            description: Returns the saved status and freshness result for an FMC check.
+            operationId: getPolicyImpactAnalysisFmcCheck
+            parameters:
+                - in: path
+                  name: fmcUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - in: path
+                  name: checkUid
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PublicFmcCheck'
+                    description: Saved FMC check status and freshness result
+                "400":
+                    $ref: '#/components/responses/http400BadRequest'
+                "401":
+                    $ref: '#/components/responses/http401Unauthorised'
+                "403":
+                    $ref: '#/components/responses/http403Forbidden'
+                "404":
+                    $ref: '#/components/responses/http404NotFound'
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CommonApiError'
+                    description: Internal server error.
+            security:
+                - bearerAuth: []
+            summary: Get FMC check
+            tags:
+                - PolicyImpactAnalyser
     /v1/ai-assistant/conversations:
         get:
             description: 'Get a list of AI Assistant Conversations. Note: the total number of conversations is set to -1 as this information is currently unavailable.'
@@ -13564,6 +14400,19 @@ components:
                     format: int32
                     type: integer
             type: object
+        AgentAssessment:
+            properties:
+                changeEffect:
+                    type: string
+                changeEffectReason:
+                    type: string
+                reason:
+                    type: string
+                recommendation:
+                    type: string
+                summary:
+                    type: string
+            type: object
         AggregationThresholdItem:
             properties:
                 name:
@@ -13746,6 +14595,43 @@ components:
                     type: string
                 summary:
                     $ref: '#/components/schemas/Summary'
+            type: object
+        AnalysisReadiness:
+            properties:
+                available:
+                    description: True when the analysis can run, false when its baseline is unavailable, null when eligibility cannot be verified.
+                    nullable: true
+                    type: boolean
+                reason:
+                    description: Present only when available is false.
+                    enum:
+                        - BASELINE_UNAVAILABLE
+                    type: string
+            type: object
+        AnalysisTargetSelection:
+            properties:
+                mode:
+                    enum:
+                        - DEVICE_UIDS
+                        - ALL_ELIGIBLE
+                    type: string
+                reason:
+                    enum:
+                        - NO_ELIGIBLE_DEVICES
+                        - ALL_TARGETS_ACTIVE
+                        - DISCOVERY_FAILED
+                    type: string
+                selectedDeviceCount:
+                    format: int32
+                    type: integer
+                status:
+                    enum:
+                        - QUEUED
+                        - IN_PROGRESS
+                        - COMPLETED
+                        - FAILED
+                        - CANCELLED
+                    type: string
             type: object
         ApiTokenInfo:
             properties:
@@ -15295,7 +16181,7 @@ components:
                     type: number
             type: object
         ConfigState:
-            description: The distinct config states for the devices managed by the MSP Portal.
+            description: The distinct config states for the devices in the Security Cloud Control tenant.
             enum:
                 - NO_CONFIG
                 - SYNCED
@@ -15312,7 +16198,7 @@ components:
             example: EVERY_6_HOURS
             type: string
         ConflictDetectionState:
-            description: The distinct conflict detection states for the devices managed by the MSP Portal.
+            description: The distinct conflict detection states for the devices in the Security Cloud Control tenant.
             enum:
                 - CONFLICT_DETECTED
                 - NO_CONFLICTS
@@ -15330,7 +16216,7 @@ components:
                     type: array
             type: object
         ConnectivityState:
-            description: The distinct connectivity states for the devices managed by the MSP Portal.
+            description: The distinct connectivity states for the devices in the Security Cloud Control tenant.
             enum:
                 - ONLINE
                 - UNREACHABLE
@@ -15341,12 +16227,19 @@ components:
                 - NEW_CERT_DETECTED
             type: string
         ConnectorType:
-            description: The type of the connector that will be used to communicate with the device.
+            description: The type of the connector that will be used to communicate with the device. Security Cloud Control can communicate with your device using either a Cloud Connector (CDG) or a Secure Device Connector (SDC).
             enum:
                 - SDC
                 - CDG
             example: CDG
             type: string
+        Country:
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+            type: object
         CpuHealthMetrics:
             description: The CPU health metrics for the device. This value will be available only if the health policy on the device has CPU monitoring enabled.
             properties:
@@ -16050,6 +16943,24 @@ components:
                 - $ref: '#/components/schemas/FtdChangeItemDto'
                 - $ref: '#/components/schemas/AsaChangeItemDto'
             type: object
+        DeviceCounts:
+            properties:
+                notAnalyzed:
+                    format: int32
+                    type: integer
+                outdated:
+                    format: int32
+                    type: integer
+                total:
+                    format: int32
+                    type: integer
+                unknown:
+                    format: int32
+                    type: integer
+                upToDate:
+                    format: int32
+                    type: integer
+            type: object
         DeviceDeploymentStatusDto:
             description: The current status of each device that is being deployed to as part of this deployment.
             properties:
@@ -16460,7 +17371,7 @@ components:
                     type: string
             type: object
         DeviceRole:
-            description: The roles that this device performs on the network.
+            description: The distinct device roles for the devices in the Security Cloud Control tenant.
             enum:
                 - FTD_RA_VPN_HEADEND
                 - ASA_RA_VPN_HEADEND
@@ -16468,8 +17379,67 @@ components:
                 - ZTNA_PROVIDER
                 - ANYCONNECT_VPN_HEAD_END
                 - UNIVERSAL_ZTNA_HEADEND
-            example: ASA_RA_VPN_HEADEND
             type: string
+        DeviceStatusCount:
+            properties:
+                failedDeviceCount:
+                    format: int32
+                    type: integer
+                progressDeviceCount:
+                    format: int32
+                    type: integer
+                queuedDeviceCount:
+                    format: int32
+                    type: integer
+                skippedDeviceCount:
+                    format: int32
+                    type: integer
+                successDeviceCount:
+                    format: int32
+                    type: integer
+            type: object
+        DeviceSummary:
+            properties:
+                analysisResult:
+                    enum:
+                        - CRITICAL
+                        - POTENTIAL_IMPACT
+                        - IMPROVED_SECURITY_POSTURE
+                        - NO_TRAFFIC_IMPACT
+                        - INDETERMINATE
+                    type: string
+                analysisResultReason:
+                    type: string
+                analysisStatus:
+                    enum:
+                        - QUEUED
+                        - IN_PROGRESS
+                        - COMPLETED
+                        - NOT_APPLICABLE
+                        - PARTIAL_SUCCESS
+                        - FAILED
+                        - CANCELLED
+                        - SKIPPED
+                    type: string
+                deviceUid:
+                    format: uuid
+                    type: string
+                errorMessage:
+                    type: string
+                fmcDeviceRecordId:
+                    type: string
+                fmcUid:
+                    format: uuid
+                    type: string
+                link:
+                    type: string
+                policies:
+                    items:
+                        $ref: '#/components/schemas/PiaPolicyResult'
+                    type: array
+                report:
+                    $ref: '#/components/schemas/PublicResultReference'
+            type: object
         DeviceUpgradeStatusDto:
             description: The current status of each device in the upgrade run.
             properties:
@@ -16636,7 +17606,7 @@ components:
                     type: string
             type: object
         EntityType:
-            description: The distinct device types for the devices managed by the MSP Portal.
+            description: The type of the device.
             enum:
                 - ASA
                 - CDFMC_MANAGED_FTD
@@ -16657,6 +17627,7 @@ components:
                 - AZURE_VNET
                 - DUO_ADMIN_PANEL
                 - UMBRELLA_ORGANIZATION
+            example: CDFMC_MANAGED_FTD
             type: string
         ErrorDetails:
             description: Detailed error information reported for this device during deployment.
@@ -16929,6 +17900,56 @@ components:
                 name:
                     type: string
             type: object
+        Finding:
+            properties:
+                addressRange:
+                    type: string
+                addressScopes:
+                    items:
+                        enum:
+                            - TRANSLATED_ADDRESS
+                            - PROXY_ARP_OWNERSHIP
+                        type: string
+                    type: array
+                collisionMechanisms:
+                    items:
+                        enum:
+                            - TRANSLATED_ADDRESS_OVERLAP
+                            - PROXY_ARP_OWNERSHIP_CLAIM
+                        type: string
+                    type: array
+                conflictingAddress:
+                    type: string
+                conflictingAddressRoles:
+                    items:
+                        enum:
+                            - CONFIGURED_GATEWAY
+                            - INSTALLED_NEXT_HOP
+                            - CONFIGURED_BGP_PEER
+                            - CONFIGURED_OSPF_NEIGHBOR
+                            - CONFIGURED_EIGRP_NEIGHBOR
+                            - LOCAL_INTERFACE_ADDRESS
+                        type: string
+                    type: array
+                exact:
+                    type: boolean
+                findingType:
+                    enum:
+                        - ROUTING_ADDRESS_COLLISION
+                    type: string
+                matchedTrafficRange:
+                    type: string
+                routingContext:
+                    type: string
+                routingInterfaces:
+                    items:
+                        type: string
+                    type: array
+                shadowed:
+                    type: boolean
+                translatedRange:
+                    type: string
+            type: object
         FmcAccessPolicyReference:
             description: (FMC-managed FTDs only) The FMC Access Policy applied to the device.
             example: 6131daad-e813-4b8f-8f42-be1e241e8cdb
@@ -16943,8 +17964,18 @@ components:
                     format: uuid
                     type: string
             type: object
+        FmcCheckRequest:
+            additionalProperties: false
+            properties:
+                checkType:
+                    enum:
+                        - ANALYSIS_FRESHNESS
+                    type: string
+            required:
+                - checkType
+            type: object
         FmcDeviceRecord:
-            description: (FMC-managed FTDs only) The device record in FMC. A FMC-managed device on SCC can also be accessed directly using the FMC APIs; this field provides details.
+            description: (FMC-managed FTDs and cdFMC-managed chassis devices only) The device record in FMC. A FMC-managed device on SCC can also be accessed directly using the FMC APIs; this field provides details.
             properties:
                 link:
                     description: The endpoint to access this resource from on the FMC.
@@ -17075,6 +18106,23 @@ components:
             required:
                 - name
                 - value
+            type: object
+        FreshnessResult:
+            properties:
+                checkedAt:
+                    format: date-time
+                    type: string
+                deviceCounts:
+                    $ref: '#/components/schemas/DeviceCounts'
+                deviceSummariesUrl:
+                    type: string
+                freshness:
+                    enum:
+                        - OUTDATED
+                        - UNKNOWN
+                        - UP_TO_DATE
+                        - NOT_APPLICABLE
+                    type: string
             type: object
         FtdChangeItemDto:
             properties:
@@ -17324,7 +18372,7 @@ components:
                 - deviceUids
             type: object
         FtdHaInfo:
-            description: '(High Availability Devices managed by FMC only) High-Available information information. Note: Security Cloud Control represents all of the nodes on an FTD cluster in a single device record with the UID of the cluster control node.'
+            description: '(High Availability Devices managed by FMC only) High-Availability Pair information. Note: Security Cloud Control represents all of the nodes on an FTD cluster in a single device record with the UID of the cluster control node.'
             properties:
                 currentRole:
                     description: '(on-prem FMC-managed FTDs only) Information on the current role of the node in the HA Pair. Note: Each node in an on-prem-FMC-managed FTD HA Pair is represented as a separate device entry in the API response.'
@@ -17570,7 +18618,7 @@ components:
                 policies:
                     description: Results from the Security Cloud Control policies that match the search term.
                     items:
-                        $ref: '#/components/schemas/Policy'
+                        $ref: '#/components/schemas/SearchResultPolicy'
                     type: array
             type: object
         HaHealthMetrics:
@@ -17965,6 +19013,8 @@ components:
                 - dataSourceUid
                 - policyUids
             type: object
+        JsonNode:
+            type: object
         JsonWebKey:
             description: The JSON Web Key Set.
             properties:
@@ -18035,6 +19085,52 @@ components:
                         type: string
                     type: array
                     uniqueItems: true
+            type: object
+        LatestAnalysis:
+            properties:
+                analysisFreshness:
+                    enum:
+                        - UP_TO_DATE
+                        - OUTDATED
+                        - UNKNOWN
+                    type: string
+                analysisOutdatedReason:
+                    enum:
+                        - NEWER_POLICY_CHANGES
+                        - ANALYSIS_EXPIRED
+                    type: string
+                analysisOutdatedSince:
+                    format: date-time
+                    type: string
+                analysisResult:
+                    enum:
+                        - CRITICAL
+                        - POTENTIAL_IMPACT
+                        - IMPROVED_SECURITY_POSTURE
+                        - NO_TRAFFIC_IMPACT
+                        - INDETERMINATE
+                    type: string
+                analysisResultReason:
+                    type: string
+                analysisStatus:
+                    enum:
+                        - QUEUED
+                        - IN_PROGRESS
+                        - COMPLETED
+                        - NOT_APPLICABLE
+                        - PARTIAL_SUCCESS
+                        - FAILED
+                        - CANCELLED
+                        - SKIPPED
+                    type: string
+                analysisUid:
+                    format: uuid
+                    type: string
+                lastAnalyzedTime:
+                    format: date-time
+                    type: string
+                link:
+                    type: string
             type: object
         LicenseDto:
             description: The list of items retrieved.
@@ -21081,6 +22177,33 @@ components:
                     format: int32
                     type: integer
             type: object
+        NatEffectiveHandlingComparison:
+            properties:
+                basis:
+                    type: string
+                status:
+                    enum:
+                        - EQUIVALENT
+                        - CHANGED
+                        - APPROXIMATED
+                    type: string
+            type: object
+        NatFieldChange:
+            properties:
+                changeType:
+                    enum:
+                        - ADD
+                        - UPDATE
+                        - DELETE
+                        - REORDER
+                    type: string
+                fieldName:
+                    type: string
+                newValue:
+                    type: string
+                oldValue:
+                    type: string
+            type: object
         NatPolicyAnalysisRequest:
             properties:
                 items:
@@ -21563,6 +22686,25 @@ components:
                     format: int32
                     type: integer
             type: object
+        PatOptions:
+            properties:
+                blockAllocation:
+                    type: boolean
+                extendedPat:
+                    type: boolean
+                flatPortRange:
+                    type: boolean
+                includeReserve:
+                    type: boolean
+                interfacePat:
+                    type: boolean
+                poolAddresses:
+                    items:
+                        type: string
+                    type: array
+                roundRobin:
+                    type: boolean
+            type: object
         PhysicalInterfacePatchInput:
             properties:
                 description:
@@ -21606,17 +22748,612 @@ components:
                     description: The standby interface Media Access Control (MAC) address, for use in a high-availability (HA) pair.
                     type: string
             type: object
-        Policy:
-            description: Results from the Security Cloud Control policies that match the search term.
+        PiaAcDecisionTransition:
             properties:
+                afterAction:
+                    type: string
+                afterPolicyDecisions:
+                    items:
+                        $ref: '#/components/schemas/PiaAcPolicyDecision'
+                    type: array
+                afterProcessedBy:
+                    $ref: '#/components/schemas/PiaAcProcessedBy'
+                beforeAction:
+                    type: string
+                beforePolicyDecisions:
+                    items:
+                        $ref: '#/components/schemas/PiaAcPolicyDecision'
+                    type: array
+                beforeProcessedBy:
+                    $ref: '#/components/schemas/PiaAcProcessedBy'
+                exactTrafficSegments:
+                    items:
+                        $ref: '#/components/schemas/PiaAcExactTrafficSegment'
+                    type: array
+                retainedExactTrafficSegmentCount:
+                    format: int32
+                    type: integer
+                totalExactTrafficSegmentCount:
+                    format: int32
+                    type: integer
+            type: object
+        PiaAcExactTrafficSegment:
+            properties:
+                applicationCount:
+                    format: int32
+                    type: integer
+                applicationsTruncated:
+                    type: boolean
+                containsBusinessApplications:
+                    type: boolean
+                containsHighRiskApplications:
+                    type: boolean
+                containsVeryHighRiskApplications:
+                    type: boolean
+                highestApplicationRisk:
+                    type: string
+                traffic:
+                    $ref: '#/components/schemas/PiaAcTrafficConditions'
+            type: object
+        PiaAcPolicyDecision:
+            properties:
+                action:
+                    type: string
+                defaultAction:
+                    type: boolean
+                ruleIndex:
+                    format: int32
+                    type: integer
+                ruleName:
+                    type: string
+                ruleUid:
+                    type: string
+                status:
+                    enum:
+                        - PROCESSED
+                        - NO_MATCH
+                        - NOT_REACHED
+                        - MATCH_CONTINUED
+                        - VARIES
+                        - DISABLED
+                        - NOT_PRESENT
+                    type: string
+            type: object
+        PiaAcProcessedBy:
+            properties:
+                defaultAction:
+                    type: boolean
+                ruleIndex:
+                    format: int32
+                    type: integer
+                ruleName:
+                    type: string
+                ruleUid:
+                    type: string
+            type: object
+        PiaAcTrafficConditions:
+            properties:
+                applications:
+                    items:
+                        type: string
+                    type: array
+                destinationCountries:
+                    items:
+                        $ref: '#/components/schemas/Country'
+                    type: array
+                destinationFqdns:
+                    items:
+                        type: string
+                    type: array
+                destinationInterfaces:
+                    items:
+                        type: string
+                    type: array
+                destinationNetworks:
+                    items:
+                        type: string
+                    type: array
+                destinationPorts:
+                    items:
+                        type: string
+                    type: array
+                destinationSecurityGroupTags:
+                    items:
+                        type: string
+                    type: array
+                destinationZones:
+                    items:
+                        type: string
+                    type: array
+                excludedDestinationCountries:
+                    items:
+                        $ref: '#/components/schemas/Country'
+                    type: array
+                excludedDestinationFqdns:
+                    items:
+                        type: string
+                    type: array
+                excludedSourceCountries:
+                    items:
+                        $ref: '#/components/schemas/Country'
+                    type: array
+                excludedSourceFqdns:
+                    items:
+                        type: string
+                    type: array
+                protocols:
+                    items:
+                        type: string
+                    type: array
+                sourceCountries:
+                    items:
+                        $ref: '#/components/schemas/Country'
+                    type: array
+                sourceFqdns:
+                    items:
+                        type: string
+                    type: array
+                sourceInterfaces:
+                    items:
+                        type: string
+                    type: array
+                sourceNetworks:
+                    items:
+                        type: string
+                    type: array
+                sourcePorts:
+                    items:
+                        type: string
+                    type: array
+                sourceSecurityGroupTags:
+                    items:
+                        type: string
+                    type: array
+                sourceZones:
+                    items:
+                        type: string
+                    type: array
+                urls:
+                    items:
+                        type: string
+                    type: array
+                users:
+                    items:
+                        type: string
+                    type: array
+                vlanTags:
+                    items:
+                        type: string
+                    type: array
+            type: object
+        PiaAccessControlFinding:
+            description: Access-control rule findings; present only for AC_POLICY.
+            properties:
+                agentAssessment:
+                    $ref: '#/components/schemas/AgentAssessment'
+                aiRuleSummary:
+                    $ref: '#/components/schemas/PublicResultReference'
+                changeAction:
+                    type: string
+                changeImpactedConnectionCount:
+                    format: int64
+                    type: integer
+                changedRuleName:
+                    type: string
+                changedRuleUid:
+                    type: string
+                connectionCountCapped:
+                    type: boolean
+                decisionTransitions:
+                    items:
+                        $ref: '#/components/schemas/PiaAcDecisionTransition'
+                    type: array
+                decisionTransitionsTruncated:
+                    type: boolean
+                errorMessage:
+                    type: string
+                estimated:
+                    type: boolean
+                exactTrafficSegmentsTruncated:
+                    type: boolean
+                regions:
+                    format: int32
+                    type: integer
+                responseLocations:
+                    items:
+                        type: string
+                    type: array
+                retainedDecisionTransitionCount:
+                    format: int32
+                    type: integer
+                retainedExactTrafficSegmentCount:
+                    format: int32
+                    type: integer
+                ruleChanges:
+                    items:
+                        $ref: '#/components/schemas/RuleChange'
+                    type: array
+                totalDecisionTransitionCount:
+                    format: int32
+                    type: integer
+                totalExactTrafficSegmentCount:
+                    format: int32
+                    type: integer
+                trafficImpactRange:
+                    $ref: '#/components/schemas/TrafficImpactRange'
+            type: object
+        PiaDeviceResult:
+            properties:
+                analysisResult:
+                    enum:
+                        - CRITICAL
+                        - POTENTIAL_IMPACT
+                        - IMPROVED_SECURITY_POSTURE
+                        - NO_TRAFFIC_IMPACT
+                        - INDETERMINATE
+                    type: string
+                analysisResultReason:
+                    type: string
+                analysisStatus:
+                    enum:
+                        - QUEUED
+                        - IN_PROGRESS
+                        - COMPLETED
+                        - NOT_APPLICABLE
+                        - PARTIAL_SUCCESS
+                        - FAILED
+                        - CANCELLED
+                        - SKIPPED
+                    type: string
+                deviceUid:
+                    description: CDO inventory device UUID captured for this run. May be absent for legacy UI analyses without stored inventory identity.
+                    format: uuid
+                    type: string
+                errorMessage:
+                    type: string
+                fmcDeviceRecordId:
+                    description: FMC-native device or logical-container record ID; not a CDO inventory UUID.
+                    type: string
+                fmcUid:
+                    format: uuid
+                    type: string
+                policies:
+                    items:
+                        $ref: '#/components/schemas/PiaPolicyResult'
+                    type: array
+                report:
+                    $ref: '#/components/schemas/PublicResultReference'
+            type: object
+        PiaEligibleDeviceSummary:
+            properties:
+                acAnalysisReadiness:
+                    $ref: '#/components/schemas/AnalysisReadiness'
+                deviceName:
+                    type: string
+                deviceUid:
+                    format: uuid
+                    type: string
+                fmcUid:
+                    format: uuid
+                    type: string
+                hasAnalysis:
+                    type: boolean
+                latestAnalysis:
+                    $ref: '#/components/schemas/LatestAnalysis'
+                link:
+                    type: string
+                natAnalysisReadiness:
+                    $ref: '#/components/schemas/AnalysisReadiness'
+            type: object
+        PiaFindings:
+            description: Typed findings for analysisType. Absent in compact views or before findings are available.
+            properties:
+                accessControlRules:
+                    description: Access-control rule findings; present only for AC_POLICY.
+                    items:
+                        $ref: '#/components/schemas/PiaAccessControlFinding'
+                    type: array
+                natChecks:
+                    description: Legacy NAT guardrail checks when recorded by an earlier analysis.
+                    items:
+                        $ref: '#/components/schemas/PiaLegacyNatCheck'
+                    type: array
+                natRules:
+                    description: NAT rule findings; present only for NAT_POLICY.
+                    items:
+                        $ref: '#/components/schemas/PiaNatFinding'
+                    type: array
+            type: object
+        PiaLegacyNatCheck:
+            description: Customer-facing policy check result and recommendations; raw agent payload is excluded.
+            properties:
+                applicable:
+                    type: boolean
+                guardrailId:
+                    type: string
                 name:
-                    description: The name of the policy in Security Cloud Control.
-                    example: my-example-policy
+                    type: string
+                recommendedActions:
+                    items:
+                        type: string
+                    type: array
+                summary:
+                    type: string
+                verdict:
+                    type: string
+            type: object
+        PiaNatCoveringRule:
+            properties:
+                natSection:
+                    enum:
+                        - MANUAL_BEFORE
+                        - AUTO
+                        - MANUAL_AFTER
+                    type: string
+                originalNetworkObjectName:
+                    type: string
+                ruleDescription:
+                    type: string
+                rulePosition:
+                    format: int32
+                    type: integer
+                ruleUid:
+                    type: string
+            type: object
+        PiaNatDecisionTransition:
+            properties:
+                afterAction:
+                    enum:
+                        - NO_TRANSLATION
+                        - TRANSLATE
+                    type: string
+                afterProcessedBy:
+                    $ref: '#/components/schemas/PiaNatProcessedBy'
+                afterTranslation:
+                    $ref: '#/components/schemas/Translation'
+                beforeAction:
+                    enum:
+                        - NO_TRANSLATION
+                        - TRANSLATE
+                    type: string
+                beforeProcessedBy:
+                    $ref: '#/components/schemas/PiaNatProcessedBy'
+                beforeTranslation:
+                    $ref: '#/components/schemas/Translation'
+                calculationAccuracy:
+                    type: string
+                coveredByVpnExemption:
+                    enum:
+                        - FULL
+                        - PARTIAL
+                    type: string
+                exactTrafficSegments:
+                    items:
+                        $ref: '#/components/schemas/TrafficSegment'
+                    type: array
+                identityNatChange:
+                    enum:
+                        - LOST
+                        - GAINED
+                    type: string
+                retainedExactTrafficSegmentCount:
+                    format: int32
+                    type: integer
+                totalExactTrafficSegmentCount:
+                    format: int32
+                    type: integer
+                transitionType:
+                    enum:
+                        - TRANSLATION_ADDED
+                        - TRANSLATION_REMOVED
+                        - PROCESSING_RULE_CHANGED
+                        - TRANSLATION_CHANGED
+                    type: string
+                vpnExemptionTopologies:
+                    items:
+                        type: string
+                    type: array
+            type: object
+        PiaNatFinding:
+            description: NAT rule findings; present only for NAT_POLICY.
+            properties:
+                agentSummary:
+                    type: string
+                aiRuleSummary:
+                    $ref: '#/components/schemas/PublicResultReference'
+                assessmentStatus:
+                    enum:
+                        - QUEUED
+                        - IN_PROGRESS
+                        - COMPLETED
+                        - NOT_APPLICABLE
+                        - PARTIAL_SUCCESS
+                        - FAILED
+                        - CANCELLED
+                        - SKIPPED
+                    type: string
+                changeAction:
+                    type: string
+                changeEffect:
+                    enum:
+                        - IMPROVED_SECURITY
+                        - POTENTIAL_THREAT_EXPOSURE_RISK
+                        - POTENTIAL_SERVICE_DISRUPTION
+                        - ACCESS_EXPANSION
+                        - ACCESS_RESTRICTION
+                        - PROTECTION_LOSS
+                        - VISIBILITY_LOSS
+                        - ADDRESS_TRANSLATION_CHANGE
+                        - NO_ADDRESS_TRANSLATION_CHANGE
+                        - NO_TRAFFIC_IMPACT
+                        - INDETERMINATE
+                    type: string
+                changedRuleContext:
+                    $ref: '#/components/schemas/PiaNatRuleContext'
+                changedRuleDescription:
+                    type: string
+                changedRuleName:
+                    type: string
+                changedRuleUid:
+                    type: string
+                decisionTransitions:
+                    items:
+                        $ref: '#/components/schemas/PiaNatDecisionTransition'
+                    type: array
+                effectiveHandlingComparison:
+                    $ref: '#/components/schemas/NatEffectiveHandlingComparison'
+                estimated:
+                    type: boolean
+                regions:
+                    format: int32
+                    type: integer
+                retainedDecisionTransitionCount:
+                    format: int32
+                    type: integer
+                retainedExactTrafficSegmentCount:
+                    format: int32
+                    type: integer
+                ruleChanges:
+                    items:
+                        $ref: '#/components/schemas/NatFieldChange'
+                    type: array
+                ruleCoverage:
+                    $ref: '#/components/schemas/PiaNatRuleCoverage'
+                totalDecisionTransitionCount:
+                    format: int32
+                    type: integer
+                totalExactTrafficSegmentCount:
+                    format: int32
+                    type: integer
+                useCaseAssessments:
+                    items:
+                        $ref: '#/components/schemas/RoutingAddressCollisionApiResponse'
+                    type: array
+            type: object
+        PiaNatProcessedBy:
+            properties:
+                natSection:
+                    enum:
+                        - MANUAL_BEFORE
+                        - AUTO
+                        - MANUAL_AFTER
+                    type: string
+                originalNetworkObjectName:
+                    type: string
+                ruleDescription:
+                    type: string
+                ruleIndex:
+                    format: int32
+                    type: integer
+                ruleName:
+                    type: string
+                rulePosition:
+                    format: int32
+                    type: integer
+                ruleUid:
+                    type: string
+            type: object
+        PiaNatRuleContext:
+            properties:
+                natSection:
+                    enum:
+                        - MANUAL_BEFORE
+                        - AUTO
+                        - MANUAL_AFTER
+                    type: string
+                originalNetworkObjectName:
+                    type: string
+                ruleDescription:
+                    type: string
+                rulePosition:
+                    format: int32
+                    type: integer
+                ruleUid:
+                    type: string
+            type: object
+        PiaNatRuleCoverage:
+            properties:
+                coveringRules:
+                    items:
+                        $ref: '#/components/schemas/PiaNatCoveringRule'
+                    type: array
+                fullyShadowed:
+                    type: boolean
+            type: object
+        PiaPolicyResult:
+            properties:
+                aiPolicySummary:
+                    $ref: '#/components/schemas/PublicResultReference'
+                analysisResult:
+                    enum:
+                        - CRITICAL
+                        - POTENTIAL_IMPACT
+                        - IMPROVED_SECURITY_POSTURE
+                        - NO_TRAFFIC_IMPACT
+                        - INDETERMINATE
+                    type: string
+                analysisResultReason:
+                    type: string
+                analysisStatus:
+                    enum:
+                        - QUEUED
+                        - IN_PROGRESS
+                        - COMPLETED
+                        - NOT_APPLICABLE
+                        - PARTIAL_SUCCESS
+                        - FAILED
+                        - CANCELLED
+                        - SKIPPED
+                    type: string
+                analysisType:
+                    enum:
+                        - AC_POLICY
+                        - NAT_POLICY
+                    type: string
+                checkBeforeApplying:
+                    type: string
+                errorMessage:
+                    type: string
+                findingCount:
+                    description: Number of available rule findings or legacy NAT checks, including in compact views.
+                    format: int32
+                    type: integer
+                findings:
+                    $ref: '#/components/schemas/PiaFindings'
+                policyName:
+                    type: string
+                policyUid:
+                    description: Policy UUID on the device manager, not a public inventory UID.
+                    type: string
+                resultStatus:
+                    $ref: '#/components/schemas/PolicyImpactResultStatus'
+                summary:
+                    type: string
+                totalImpactedConnectionCount:
+                    format: int64
+                    type: integer
+                totalRegions:
+                    format: int32
+                    type: integer
+                totalRules:
+                    format: int32
+                    type: integer
+            type: object
+        Policy:
+            properties:
+                domainName:
+                    type: string
+                domainUid:
+                    format: uuid
+                    type: string
+                lastModifiedTime:
+                    format: date-time
+                    type: string
+                name:
+                    type: string
+                type:
                     type: string
                 uid:
-                    description: The unique identifier, represented as a UUID, of the policy in Security Cloud Control.
-                    example: 7131daad-e813-4b8f-8f42-be1e241e8cdb
-                    format: uuid
                     type: string
             type: object
         PolicyAnalysisData:
@@ -21675,6 +23412,36 @@ components:
                     format: int32
                     type: integer
             type: object
+        PolicyImpactAnalysisSubmissionRequest:
+            additionalProperties: false
+            properties:
+                deviceUids:
+                    description: CDO inventory device UUIDs. Omit to analyze all eligible devices.
+                    items:
+                        format: uuid
+                        type: string
+                    maxItems: 100
+                    minItems: 1
+                    type: array
+            type: object
+        PolicyImpactResultStatus:
+            properties:
+                agentSummary:
+                    enum:
+                        - AVAILABLE
+                        - UNAVAILABLE
+                    type: string
+                ruleChangeImpacts:
+                    enum:
+                        - AVAILABLE
+                        - UNAVAILABLE
+                    type: string
+                trafficImpact:
+                    enum:
+                        - AVAILABLE
+                        - UNAVAILABLE
+                    type: string
+            type: object
         PolicyNodeDataPage:
             properties:
                 count:
@@ -21697,6 +23464,16 @@ components:
                     example: 0
                     format: int32
                     type: integer
+            type: object
+        PolicySummaryRequest:
+            additionalProperties: false
+            properties:
+                analysisType:
+                    enum:
+                        - AC_POLICY
+                    type: string
+            required:
+                - analysisType
             type: object
         PortsValue:
             description: The destination ports of the service object
@@ -21790,6 +23567,106 @@ components:
                     example: "1787901425"
                     type: string
             type: object
+        PublicAcPolicySummary:
+            properties:
+                analysisType:
+                    enum:
+                        - AC_POLICY
+                        - NAT_POLICY
+                        - IPS_POLICY
+                        - AC_POLICY
+                    type: string
+                analysisUid:
+                    format: uuid
+                    type: string
+                createdTime:
+                    format: date-time
+                    type: string
+                deviceUid:
+                    format: uuid
+                    type: string
+                lastUpdatedTime:
+                    format: date-time
+                    type: string
+                status:
+                    enum:
+                        - QUEUED
+                        - IN_PROGRESS
+                        - COMPLETED
+                        - FAILED
+                    type: string
+                summary:
+                    type: string
+                transactionUid:
+                    format: uuid
+                    type: string
+                uid:
+                    format: uuid
+                    type: string
+            type: object
+        PublicDeviceAnalysisPage:
+            properties:
+                count:
+                    format: int32
+                    type: integer
+                items:
+                    items:
+                        $ref: '#/components/schemas/DeviceSummary'
+                    type: array
+                limit:
+                    format: int32
+                    type: integer
+                offset:
+                    format: int32
+                    type: integer
+            type: object
+        PublicDeviceSummaryPage:
+            properties:
+                count:
+                    format: int32
+                    type: integer
+                items:
+                    items:
+                        $ref: '#/components/schemas/PiaEligibleDeviceSummary'
+                    type: array
+                limit:
+                    format: int32
+                    type: integer
+                offset:
+                    format: int32
+                    type: integer
+            type: object
+        PublicFmcCheck:
+            properties:
+                checkType:
+                    enum:
+                        - ANALYSIS_FRESHNESS
+                    type: string
+                createdTime:
+                    format: date-time
+                    type: string
+                fmcUid:
+                    format: uuid
+                    type: string
+                lastUpdatedTime:
+                    format: date-time
+                    type: string
+                result:
+                    $ref: '#/components/schemas/FreshnessResult'
+                status:
+                    enum:
+                        - QUEUED
+                        - IN_PROGRESS
+                        - COMPLETED
+                        - FAILED
+                    type: string
+                transactionUid:
+                    format: uuid
+                    type: string
+                uid:
+                    format: uuid
+                    type: string
+            type: object
         PublicKey:
             description: Information on the public key used to encrypt credentials sent to the SDC.
             properties:
@@ -21800,6 +23677,167 @@ components:
                 keyId:
                     description: The identifier of the RSA public key. This identifier is used by the SDC to know which private key to use to decrypt a string.
                     example: example-key-id
+                    type: string
+            type: object
+        PublicLatestDeviceAnalysis:
+            properties:
+                analysisResult:
+                    enum:
+                        - CRITICAL
+                        - POTENTIAL_IMPACT
+                        - IMPROVED_SECURITY_POSTURE
+                        - NO_TRAFFIC_IMPACT
+                        - INDETERMINATE
+                    type: string
+                analysisResultReason:
+                    type: string
+                analysisStatus:
+                    enum:
+                        - QUEUED
+                        - IN_PROGRESS
+                        - COMPLETED
+                        - NOT_APPLICABLE
+                        - PARTIAL_SUCCESS
+                        - FAILED
+                        - CANCELLED
+                        - SKIPPED
+                    type: string
+                analysisUid:
+                    format: uuid
+                    type: string
+                deviceUid:
+                    description: CDO inventory device UUID captured for this run. May be absent for legacy UI analyses without stored inventory identity.
+                    format: uuid
+                    type: string
+                errorMessage:
+                    type: string
+                fmcDeviceRecordId:
+                    description: FMC-native device or logical-container record ID; not a CDO inventory UUID.
+                    type: string
+                fmcUid:
+                    format: uuid
+                    type: string
+                link:
+                    type: string
+                policies:
+                    items:
+                        $ref: '#/components/schemas/PiaPolicyResult'
+                    type: array
+                report:
+                    $ref: '#/components/schemas/PublicResultReference'
+            type: object
+        PublicPiaReport:
+            properties:
+                analysisUid:
+                    format: uuid
+                    type: string
+                deviceUid:
+                    format: uuid
+                    type: string
+                lastUpdatedTime:
+                    format: date-time
+                    type: string
+                message:
+                    type: string
+                reportStatus:
+                    enum:
+                        - NOT_STARTED
+                        - QUEUED
+                        - IN_PROGRESS
+                        - COMPLETED
+                        - FAILED
+                        - DEVICE_ANALYSIS_FAILED
+                    type: string
+                reportUrl:
+                    type: string
+                transactionUid:
+                    format: uuid
+                    type: string
+                uid:
+                    format: uuid
+                    type: string
+            type: object
+        PublicPolicyImpactAnalysis:
+            properties:
+                createdTime:
+                    format: date-time
+                    type: string
+                deviceResultsUrl:
+                    type: string
+                deviceStatusCount:
+                    $ref: '#/components/schemas/DeviceStatusCount'
+                lastUpdatedTime:
+                    format: date-time
+                    type: string
+                overallStatus:
+                    enum:
+                        - QUEUED
+                        - IN_PROGRESS
+                        - COMPLETED
+                        - NOT_APPLICABLE
+                        - PARTIAL_SUCCESS
+                        - FAILED
+                        - CANCELLED
+                    type: string
+                requestedBy:
+                    type: string
+                targetSelection:
+                    $ref: '#/components/schemas/AnalysisTargetSelection'
+                uid:
+                    format: uuid
+                    type: string
+            type: object
+        PublicResultReference:
+            description: Report for this device, included only for Admin and Super Admin callers.
+            properties:
+                analysisUid:
+                    format: uuid
+                    type: string
+                link:
+                    type: string
+                uid:
+                    format: uuid
+                    type: string
+            type: object
+        PublicRuleSummary:
+            properties:
+                analysisType:
+                    enum:
+                        - AC_POLICY
+                        - NAT_POLICY
+                        - IPS_POLICY
+                        - AC_POLICY
+                        - NAT_POLICY
+                    type: string
+                analysisUid:
+                    format: uuid
+                    type: string
+                changedRuleUid:
+                    format: uuid
+                    type: string
+                createdTime:
+                    format: date-time
+                    type: string
+                deviceUid:
+                    format: uuid
+                    type: string
+                lastUpdatedTime:
+                    format: date-time
+                    type: string
+                status:
+                    enum:
+                        - QUEUED
+                        - IN_PROGRESS
+                        - COMPLETED
+                        - FAILED
+                    type: string
+                summary:
+                    type: string
+                transactionUid:
+                    format: uuid
+                    type: string
+                uid:
+                    format: uuid
                     type: string
             type: object
         PublicThousandEyesOutageDto:
@@ -22136,6 +24174,37 @@ components:
             required:
                 - items
             type: object
+        RoutingAddressCollisionApiResponse:
+            properties:
+                findings:
+                    items:
+                        $ref: '#/components/schemas/Finding'
+                    type: array
+                incompleteReason:
+                    type: string
+                status:
+                    enum:
+                        - NO_COLLISION
+                        - COLLISION_DETECTED
+                        - COLLISION_UNVERIFIED
+                        - POTENTIAL_COLLISION_SHADOWED
+                    type: string
+                useCase:
+                    enum:
+                        - ROUTING_ADDRESS_COLLISION
+                    type: string
+            type: object
+        RuleChange:
+            properties:
+                changeType:
+                    type: string
+                fieldName:
+                    type: string
+                newValue:
+                    type: string
+                oldValue:
+                    type: string
+            type: object
         RuleConflictsData:
             description: Rule Conflicts Data holding original rule and conflicting rules.
             properties:
@@ -22194,6 +24263,15 @@ components:
             required:
                 - action
                 - ruleId
+            type: object
+        RuleSummaryRequest:
+            additionalProperties: false
+            properties:
+                changedRuleUid:
+                    format: uuid
+                    type: string
+            required:
+                - changedRuleUid
             type: object
         RuleTimeRangeContent:
             description: The optional time range for which the access rule is active.
@@ -22329,6 +24407,19 @@ components:
                     type: string
             required:
                 - name
+            type: object
+        SearchResultPolicy:
+            description: Results from the Security Cloud Control policies that match the search term.
+            properties:
+                name:
+                    description: The name of the policy in Security Cloud Control.
+                    example: my-example-policy
+                    type: string
+                uid:
+                    description: The unique identifier, represented as a UUID, of the policy in Security Cloud Control.
+                    example: 7131daad-e813-4b8f-8f42-be1e241e8cdb
+                    format: uuid
+                    type: string
             type: object
         SecureAccessMetadata:
             description: Structured [Cisco Secure Access](https://www.cisco.com/site/uk/en/products/security/secure-access/index.html) metadata (applicable to UZTNA-enabled FTDs only).
@@ -22770,6 +24861,15 @@ components:
                     type: string
                 source:
                     $ref: '#/components/schemas/PortsValue'
+            type: object
+        ServiceTranslation:
+            properties:
+                kind:
+                    type: string
+                original:
+                    type: string
+                translated:
+                    type: string
             type: object
         SharedObjectValue:
             description: The value of the object
@@ -23517,6 +25617,112 @@ components:
                     example: true
                     type: boolean
             type: object
+        Traffic:
+            properties:
+                addressFamily:
+                    type: string
+                destinationInterfaces:
+                    items:
+                        type: string
+                    type: array
+                destinationNetworks:
+                    items:
+                        type: string
+                    type: array
+                destinationPorts:
+                    items:
+                        type: string
+                    type: array
+                excludedDestinationInterfaces:
+                    items:
+                        type: string
+                    type: array
+                excludedProtocols:
+                    items:
+                        type: string
+                    type: array
+                excludedSourceInterfaces:
+                    items:
+                        type: string
+                    type: array
+                protocols:
+                    items:
+                        type: string
+                    type: array
+                sourceInterfaces:
+                    items:
+                        type: string
+                    type: array
+                sourceNetworks:
+                    items:
+                        type: string
+                    type: array
+                sourcePorts:
+                    items:
+                        type: string
+                    type: array
+            type: object
+        TrafficImpactRange:
+            properties:
+                rangeEnd:
+                    type: string
+                rangeStart:
+                    type: string
+            type: object
+        TrafficSegment:
+            properties:
+                traffic:
+                    $ref: '#/components/schemas/Traffic'
+            type: object
+        Translation:
+            properties:
+                destinationAddresses:
+                    items:
+                        type: string
+                    type: array
+                destinationInterfaces:
+                    items:
+                        type: string
+                    type: array
+                direction:
+                    type: string
+                dns:
+                    type: boolean
+                dynamicNatAddresses:
+                    items:
+                        type: string
+                    type: array
+                fallbackToInterface:
+                    type: boolean
+                interfaceAddress:
+                    type: boolean
+                keepsAddresses:
+                    type: boolean
+                patFallbackAddresses:
+                    items:
+                        type: string
+                    type: array
+                patOptions:
+                    $ref: '#/components/schemas/PatOptions'
+                proxyArp:
+                    type: boolean
+                routeLookup:
+                    type: boolean
+                services:
+                    items:
+                        $ref: '#/components/schemas/ServiceTranslation'
+                    type: array
+                sourceAddresses:
+                    items:
+                        type: string
+                    type: array
+                sourceInterfaces:
+                    items:
+                        type: string
+                    type: array
+                sourceTranslationMode:
+                    type: string
+            type: object
         TriggerSecureClientUpgradeInput:
             properties:
                 deviceUids:
@@ -24131,7 +26337,7 @@ components:
                     type: integer
             type: object
         UserRole:
-            description: Roles associated with this user in Security Cloud Control.
+            description: The role of the user this token belongs to. The user can be API-only or a human.
             enum:
                 - ROLE_ADMIN
                 - ROLE_SUPER_ADMIN
@@ -24142,7 +26348,6 @@ components:
                 - ROLE_FWAAS
                 - ROLE_PASSIVE_IDENTITY_AGENT
                 - ROLE_OPERATIONAL_ADMIN
-            example: '[ROLE_ADMIN]'
             type: string
         Value:
             description: The list of values removed from this entity as part of the change.

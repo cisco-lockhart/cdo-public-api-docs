@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 **cd_fmc_result** | [**CdFmcResult**](CdFmcResult.md) |  | [optional] 
 **inventory** | [**Inventory**](Inventory.md) |  | [optional] 
 **objects** | **List[object]** | Results from the Security Cloud Control objects that match the search term. | [optional] 
-**policies** | [**List[Policy]**](Policy.md) | Results from the Security Cloud Control policies that match the search term. | [optional] 
+**policies** | [**List[SearchResultPolicy]**](SearchResultPolicy.md) | Results from the Security Cloud Control policies that match the search term. | [optional] 
 
 ## Example
 

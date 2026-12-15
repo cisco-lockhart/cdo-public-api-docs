@@ -54,6 +54,7 @@ nav:
     - NATRemediationReportAPIsApi: NATRemediationReportAPIsApi.md
     - ObjectManagementApi: ObjectManagementApi.md
     - PolicyAnalysisAndOptimizationApi: PolicyAnalysisAndOptimizationApi.md
+    - PolicyImpactAnalyserApi: PolicyImpactAnalyserApi.md
     - RemoteAccessMonitoringApi: RemoteAccessMonitoringApi.md
     - SearchApi: SearchApi.md
     - SecureClientManagementApi: SecureClientManagementApi.md
@@ -76,6 +77,7 @@ nav:
     - ActiveDirectoryGroup: ActiveDirectoryGroup.md
     - ActiveDirectoryGroupCreateOrUpdateInput: ActiveDirectoryGroupCreateOrUpdateInput.md
     - ActiveDirectoryGroupPage: ActiveDirectoryGroupPage.md
+    - AgentAssessment: AgentAssessment.md
     - AggregationThresholdItem: AggregationThresholdItem.md
     - AiAssistantConversationPage: AiAssistantConversationPage.md
     - AiConversation: AiConversation.md
@@ -85,6 +87,8 @@ nav:
     - AllowListSource: AllowListSource.md
     - AmpWorkspaceDetailsResponse: AmpWorkspaceDetailsResponse.md
     - AnalysisDetails: AnalysisDetails.md
+    - AnalysisReadiness: AnalysisReadiness.md
+    - AnalysisTargetSelection: AnalysisTargetSelection.md
     - ApiTokenInfo: ApiTokenInfo.md
     - ApplicationContext: ApplicationContext.md
     - ApplicationContextClassLoader: ApplicationContextClassLoader.md
@@ -156,6 +160,7 @@ nav:
     - ConnectivityState: ConnectivityState.md
     - ConnectorType: ConnectorType.md
     - CopyFilesResult: CopyFilesResult.md
+    - Country: Country.md
     - CpuHealthMetrics: CpuHealthMetrics.md
     - CreateRequest: CreateRequest.md
     - CurrentTenant: CurrentTenant.md
@@ -173,6 +178,7 @@ nav:
     - DestinationPortContent: DestinationPortContent.md
     - Device: Device.md
     - DeviceChangeItem: DeviceChangeItem.md
+    - DeviceCounts: DeviceCounts.md
     - DeviceDeploymentStatusDto: DeviceDeploymentStatusDto.md
     - DeviceDistinctAttributeValues: DeviceDistinctAttributeValues.md
     - DeviceEndOfLife: DeviceEndOfLife.md
@@ -190,6 +196,8 @@ nav:
     - DevicePage: DevicePage.md
     - DevicePatchInput: DevicePatchInput.md
     - DeviceRole: DeviceRole.md
+    - DeviceStatusCount: DeviceStatusCount.md
+    - DeviceSummary: DeviceSummary.md
     - DeviceUpgradeStatusDto: DeviceUpgradeStatusDto.md
     - DevicesPatchInput: DevicesPatchInput.md
     - DirectoryDownloadEntry: DirectoryDownloadEntry.md
@@ -216,13 +224,16 @@ nav:
     - ExtendedNatRuleData: ExtendedNatRuleData.md
     - FeatureFlag: FeatureFlag.md
     - FilterRegistration: FilterRegistration.md
+    - Finding: Finding.md
     - FmcAccessPolicyReference: FmcAccessPolicyReference.md
+    - FmcCheckRequest: FmcCheckRequest.md
     - FmcDeviceRecord: FmcDeviceRecord.md
     - FmcHealthMetrics: FmcHealthMetrics.md
     - FmcObjectOverride: FmcObjectOverride.md
     - FmcObjectReference: FmcObjectReference.md
     - FmcRequest: FmcRequest.md
     - FmcTemplateVariable: FmcTemplateVariable.md
+    - FreshnessResult: FreshnessResult.md
     - FtdChangeItemDto: FtdChangeItemDto.md
     - FtdChassisInfo: FtdChassisInfo.md
     - FtdClusterInfo: FtdClusterInfo.md
@@ -274,6 +285,7 @@ nav:
     - JwkSet: JwkSet.md
     - LabelDefinitionReference: LabelDefinitionReference.md
     - Labels: Labels.md
+    - LatestAnalysis: LatestAnalysis.md
     - LicenseDto: LicenseDto.md
     - LicensesPage: LicensesPage.md
     - LicensingExportInput: LicensingExportInput.md
@@ -394,6 +406,8 @@ nav:
     - MspUpgradedDeviceDto: MspUpgradedDeviceDto.md
     - MspVirtualAccountDto: MspVirtualAccountDto.md
     - MspVirtualAccountsPage: MspVirtualAccountsPage.md
+    - NatEffectiveHandlingComparison: NatEffectiveHandlingComparison.md
+    - NatFieldChange: NatFieldChange.md
     - NatPolicyAnalysisRequest: NatPolicyAnalysisRequest.md
     - NatPolicySyncRequest: NatPolicySyncRequest.md
     - Network: Network.md
@@ -413,18 +427,48 @@ nav:
     - PageRuleConflictsData: PageRuleConflictsData.md
     - PageSecureClientPackageDto: PageSecureClientPackageDto.md
     - PageTaskDto: PageTaskDto.md
+    - PatOptions: PatOptions.md
     - PhysicalInterfacePatchInput: PhysicalInterfacePatchInput.md
+    - PiaAcDecisionTransition: PiaAcDecisionTransition.md
+    - PiaAcExactTrafficSegment: PiaAcExactTrafficSegment.md
+    - PiaAcPolicyDecision: PiaAcPolicyDecision.md
+    - PiaAcProcessedBy: PiaAcProcessedBy.md
+    - PiaAcTrafficConditions: PiaAcTrafficConditions.md
+    - PiaAccessControlFinding: PiaAccessControlFinding.md
+    - PiaDeviceResult: PiaDeviceResult.md
+    - PiaEligibleDeviceSummary: PiaEligibleDeviceSummary.md
+    - PiaFindings: PiaFindings.md
+    - PiaLegacyNatCheck: PiaLegacyNatCheck.md
+    - PiaNatCoveringRule: PiaNatCoveringRule.md
+    - PiaNatDecisionTransition: PiaNatDecisionTransition.md
+    - PiaNatFinding: PiaNatFinding.md
+    - PiaNatProcessedBy: PiaNatProcessedBy.md
+    - PiaNatRuleContext: PiaNatRuleContext.md
+    - PiaNatRuleCoverage: PiaNatRuleCoverage.md
+    - PiaPolicyResult: PiaPolicyResult.md
     - Policy: Policy.md
     - PolicyAnalysisData: PolicyAnalysisData.md
     - PolicyAnalysisInsightsSummary: PolicyAnalysisInsightsSummary.md
     - PolicyApplyTaskResultDetails: PolicyApplyTaskResultDetails.md
+    - PolicyImpactAnalysisSubmissionRequest: PolicyImpactAnalysisSubmissionRequest.md
+    - PolicyImpactResultStatus: PolicyImpactResultStatus.md
     - PolicyNodeDataPage: PolicyNodeDataPage.md
+    - PolicySummaryRequest: PolicySummaryRequest.md
     - PortsValue: PortsValue.md
     - ProtocolContent: ProtocolContent.md
     - ProtocolValueContent: ProtocolValueContent.md
     - ProviderRange: ProviderRange.md
     - ProviderRanges: ProviderRanges.md
+    - PublicAcPolicySummary: PublicAcPolicySummary.md
+    - PublicDeviceAnalysisPage: PublicDeviceAnalysisPage.md
+    - PublicDeviceSummaryPage: PublicDeviceSummaryPage.md
+    - PublicFmcCheck: PublicFmcCheck.md
     - PublicKey: PublicKey.md
+    - PublicLatestDeviceAnalysis: PublicLatestDeviceAnalysis.md
+    - PublicPiaReport: PublicPiaReport.md
+    - PublicPolicyImpactAnalysis: PublicPolicyImpactAnalysis.md
+    - PublicResultReference: PublicResultReference.md
+    - PublicRuleSummary: PublicRuleSummary.md
     - PublicThousandEyesOutageDto: PublicThousandEyesOutageDto.md
     - RaVpnDeviceInput: RaVpnDeviceInput.md
     - RaVpnPolicyReference: RaVpnPolicyReference.md
@@ -440,15 +484,19 @@ nav:
     - RemoteReadinessResult: RemoteReadinessResult.md
     - RestorableDeviceDto: RestorableDeviceDto.md
     - RestorableDeviceListDto: RestorableDeviceListDto.md
+    - RoutingAddressCollisionApiResponse: RoutingAddressCollisionApiResponse.md
+    - RuleChange: RuleChange.md
     - RuleConflictsData: RuleConflictsData.md
     - RuleConflictsDataPage: RuleConflictsDataPage.md
     - RuleRemediationActionDto: RuleRemediationActionDto.md
+    - RuleSummaryRequest: RuleSummaryRequest.md
     - RuleTimeRangeContent: RuleTimeRangeContent.md
     - S2sVpnTunnelHealthMetrics: S2sVpnTunnelHealthMetrics.md
     - Sdc: Sdc.md
     - SdcCreateInput: SdcCreateInput.md
     - SdcPage: SdcPage.md
     - SdcPatchInput: SdcPatchInput.md
+    - SearchResultPolicy: SearchResultPolicy.md
     - SecureAccessMetadata: SecureAccessMetadata.md
     - SecureClientPackageDto: SecureClientPackageDto.md
     - SecureClientPackagesPage: SecureClientPackagesPage.md
@@ -460,6 +508,7 @@ nav:
     - Series: Series.md
     - ServiceObjectContent: ServiceObjectContent.md
     - ServiceObjectValueContent: ServiceObjectValueContent.md
+    - ServiceTranslation: ServiceTranslation.md
     - ServletContext: ServletContext.md
     - ServletRegistration: ServletRegistration.md
     - SessionCookieConfig: SessionCookieConfig.md
@@ -505,6 +554,10 @@ nav:
     - ThousandEyesOutageQueryRequest: ThousandEyesOutageQueryRequest.md
     - ThousandEyesOutageQueryResponse: ThousandEyesOutageQueryResponse.md
     - ThousandEyesOutageResponse: ThousandEyesOutageResponse.md
+    - Traffic: Traffic.md
+    - TrafficImpactRange: TrafficImpactRange.md
+    - TrafficSegment: TrafficSegment.md
+    - Translation: Translation.md
     - TriggerSecureClientUpgradeInput: TriggerSecureClientUpgradeInput.md
     - TroubleshootingResult: TroubleshootingResult.md
     - UnifiedObjectListView: UnifiedObjectListView.md
