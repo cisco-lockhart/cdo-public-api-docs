@@ -1,6 +1,20 @@
-# Version 1.26.0 (Unpublished)
+# Version 1.26.0 (2026-12-18)
 
 ## Added
+
+### Device Health
+
+FTD health monitoring is now generally available. Health metrics are collected automatically for cdFMC-managed FTDs.
+
+- Endpoint to [get time-series health metrics for one or more FTD devices](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-time-series-health-metrics-for-one-or-more-ftd-devices) (`GET /v1/inventory/devices/ftds/health/metrics`). Returns CPU, memory, disk, environment (`env`), connection, and NAT translation metrics over a time range. Provide either `timeRange` (from `5m` to `7d`) or both `start` and `end` as ISO 8601 timestamps, with `start` no earlier than 90 days ago. Use `metrics` to select specific metrics. Provide up to 50 SCC Firewall Manager inventory device UUIDs in `deviceUids`, or omit them and use `limit` (up to 50) and `offset` to page through the devices. If health metrics are not available for the tenant, the API returns HTTP 404.
+- Endpoint to [get time-series interface metrics for an FTD device](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-time-series-interface-metrics-for-an-ftd-device) (`GET /v1/inventory/devices/ftds/health/{deviceUid}/interfaces`). Returns metrics for the physical interfaces of the FTD identified by its SCC Firewall Manager inventory device UUID: link and operational status, overruns, underruns, dropped packets, L2 decode drops, input and output errors, and input and output packet size. The time range rules are the same as for the device metrics. Provide up to 50 interface UUIDs in `interfaceUids`, or use `limit` and `offset` to page through the interfaces. Use `q` to filter by `name` and `linkStatus`, for example `name:GigabitEthernet* OR linkStatus:1`.
+- Endpoint to [get FTD device health metric aggregations](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-ftd-device-health-metric-aggregations) (`GET /v1/inventory/devices/ftds/health/metrics/aggregations`). Returns the number of FTDs across the managed tenants of the MSP portal in each health threshold for CPU, memory, and disk usage over the `aggregationPeriod` (from `5m` to `7d`, `24h` by default). A device is `CRITICAL` at 80% or more, `WARNING` from 50% to below 80%, and `OK` below 50%.
+- Endpoint to [get FTD device health metric aggregation details](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-ftd-device-health-metric-aggregation-details) (`GET /v1/inventory/devices/ftds/health/metrics/aggregations/details`). Returns the FTDs that make up one count of the device aggregations. Provide the `metric` and the `threshold`. The response lists up to 50 devices, with the highest values first, and includes the device, its managed tenant, and the metric value. Use `managedTenantUid` to select one managed tenant, or `q` to filter by device name, for example `name:my-devi*`.
+- Endpoint to [get FTD interface health metric aggregations](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-ftd-interface-health-metric-aggregations) (`GET /v1/inventory/devices/ftds/health/interfaces/aggregations`). Returns the number of FTD interfaces across the managed tenants of the MSP portal in each health threshold for link status, overruns, underruns, dropped packets, L2 decode drops, and input and output errors over the `aggregationPeriod` (`24h` by default). An interface that is down is `CRITICAL`, and an interface with errors is `CRITICAL`. Only dropped packets use `WARNING`, for an interface that drops packets but fewer than 1,000 for each 24 hours of the period.
+- Endpoint to [get FTD interface health metric aggregation details](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-ftd-interface-health-metric-aggregation-details) (`GET /v1/inventory/devices/ftds/health/interfaces/aggregations/details`). Returns the FTD interfaces that make up one count of the interface aggregations. Provide the `metric` and the `threshold`. The response lists up to 50 interfaces, with the highest values first, and includes the interface, its device, its managed tenant, and the metric value. Use `managedTenantUid` to select one managed tenant, or `q` to filter by interface name. A `WARNING` request for a metric other than `droppedPackets` returns no interfaces.
+- Endpoint to [get FTD interface health metric error aggregations](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-ftd-interface-health-metric-error-aggregations) (`GET /v1/inventory/devices/ftds/health/interfaces/errors/aggregations`). Returns the number of FTD interfaces with errors and the number of stable interfaces across the managed tenants of the MSP portal over the `aggregationPeriod` (`24h` by default), and the number of interfaces in the `CRITICAL` threshold for each error metric.
+
+With an MSP portal API token, the device and interface metrics endpoints return data for the FTDs of the managed tenants. The aggregation endpoints are available only with an MSP portal API token, and other tokens receive HTTP 403.
 
 ### Policy Impact Analysis
 
@@ -33,6 +47,11 @@ For asynchronous requests, follow `transactionPollingUrl` to track progress and 
 - `POLICY_IMPACT_ANALYSIS_RULE_SUMMARY` tracks generation of a summary for a changed access-control rule.
 - `POLICY_IMPACT_ANALYSIS_NAT_RULE_SUMMARY` tracks generation of a summary for a changed NAT rule.
 - `POLICY_IMPACT_ANALYSIS_REPORT` tracks generation of a PDF report for a device analysis.
+
+## Deprecations
+
+### Device Health
+- The replacement for the deprecated [get health metrics on devices managed by the FMC](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-health-metrics-on-devices-managed-by-the-fmc-cdfmc-only) endpoint (`GET /v1/inventory/managers/{fmcUid}/health/metrics`) is now available. Migrate to the [get time-series health metrics for one or more FTD devices](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-time-series-health-metrics-for-one-or-more-ftd-devices) endpoint (`GET /v1/inventory/devices/ftds/health/metrics`). The deprecated endpoint will be removed in a subsequent release.
 
 # Version 1.25.0 (2026-12-11)
 
