@@ -48,10 +48,27 @@ For asynchronous requests, follow `transactionPollingUrl` to track progress and 
 - `POLICY_IMPACT_ANALYSIS_NAT_RULE_SUMMARY` tracks generation of a summary for a changed NAT rule.
 - `POLICY_IMPACT_ANALYSIS_REPORT` tracks generation of a PDF report for a device analysis.
 
+## Improvements
+
+### Security Analytics and Logging
+- The [SAL event rate](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-sal-event-rate) and [SAL event usage](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-sal-event-usage) endpoints now document the `422 Unprocessable Entity` error response.
+
 ## Deprecations
 
 ### Device Health
 - The replacement for the deprecated [get health metrics on devices managed by the FMC](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-health-metrics-on-devices-managed-by-the-fmc-cdfmc-only) endpoint (`GET /v1/inventory/managers/{fmcUid}/health/metrics`) is now available. Migrate to the [get time-series health metrics for one or more FTD devices](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-time-series-health-metrics-for-one-or-more-ftd-devices) endpoint (`GET /v1/inventory/devices/ftds/health/metrics`). The deprecated endpoint will be removed in a subsequent release.
+
+## Fixes
+
+### MSP
+- The device statuses in [MSP device upgrade run](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-msp-device-upgrade-runs) records now use the correct schema, with the `hardwareModel`, `name`, `softwareVersionBeforeUpgrade`, `upgradeRunStatus`, `transactionUid`, `managedTenantUid`, `managedTenantName`, and `managedTenantDisplayName` fields. Previously, the published schema contained the device upgrade status fields for a single tenant.
+- The upgraded devices in [MSP Secure Client upgrade run](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-msp-secure-client-upgrade-runs) records now use the correct schema, with the `managedTenantUid` and `managedTenantDisplayName` fields.
+
+### Device Deployments
+- The completion statuses in [device deployment run](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-device-deployment-runs) records now use the correct schema. Previously, the published schema contained the device upgrade completion status fields, including `completedAt`.
+
+### Policy Analysis and Optimization
+- The `policy` field of [latest NAT policy analysis](https://developer.cisco.com/docs/cisco-security-cloud-control-firewall-manager/get-latest-nat-policy-analyses) records now uses the correct schema, with the `domainName`, `domainUid`, `lastModifiedTime`, `name`, `type`, and `uid` fields. Previously, the published schema contained the global search policy fields.
 
 # Version 1.25.0 (2026-12-11)
 
