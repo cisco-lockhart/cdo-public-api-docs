@@ -24392,11 +24392,11 @@ components:
         TargetsRequest:
             properties:
                 targetsUuids:
-                    description: The list of UIDs of the targets to be deleted.
+                    description: The list of UIDs of the targets to add or remove.
                     example:
                         - 7131daad-e813-4b8f-8f42-be1e241e8cdb
                     items:
-                        description: The list of UIDs of the targets to be deleted.
+                        description: The list of UIDs of the targets to add or remove.
                         example: '["7131daad-e813-4b8f-8f42-be1e241e8cdb"]'
                         type: string
                     type: array

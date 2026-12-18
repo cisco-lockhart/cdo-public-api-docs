@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**targets_uuids** | **List[str]** | The list of UIDs of the targets to be deleted. | [optional] 
+**targets_uuids** | **List[str]** | The list of UIDs of the targets to add or remove. | [optional] 
 
 ## Example
 
